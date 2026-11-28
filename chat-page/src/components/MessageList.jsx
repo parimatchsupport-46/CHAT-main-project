@@ -83,7 +83,7 @@ export default function MessageList({
               const next = messages[i + 1];
               const newDay = !isSameDay(message.createdAt, prev?.createdAt);
               return (
-                <div key={message.id}>
+                <div key={message.id} className="msg-slot">
                   {newDay && (
                     <div className="day-divider">
                       <span className="day-pill">{dayLabel(message.createdAt)}</span>

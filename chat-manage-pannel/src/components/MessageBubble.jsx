@@ -85,9 +85,10 @@ export default function MessageBubble({
       id={`msg-${message.id}`}
     >
       <div
+        key={message.id}
         className={`bubble ${isMe ? 'bubble-me' : 'bubble-them'}${
           isLastInGroup ? ' tail' : ''
-        }${images.length ? ' has-image' : ''}`}
+        } ${isMe ? 'pop-me' : 'pop-them'}${images.length ? ' has-image' : ''}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={clearPress}

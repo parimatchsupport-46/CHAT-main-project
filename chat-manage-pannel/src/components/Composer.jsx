@@ -31,6 +31,7 @@ export default function Composer({
 }) {
   const notify = useToast();
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [ripple, setRipple] = useState(false);
   const textRef = useRef(null);
   const imageInputRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -56,6 +57,15 @@ export default function Composer({
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
   }, [emojiOpen]);
+
+  // send par chhota ripple + icon nudge
+  const handleSendClick = () => {
+    if (!canSend) return;
+    setRipple(false);
+    requestAnimationFrame(() => setRipple(true));
+    window.setTimeout(() => setRipple(false), 520);
+    onSend();
+  };
 
   const canSend = (value.trim().length > 0 || attachments.length > 0) && !sending;
 
@@ -209,7 +219,7 @@ export default function Composer({
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
-              if (canSend) onSend();
+              handleSendClick();
             }
           }}
           onPaste={(e) => {
@@ -248,9 +258,9 @@ export default function Composer({
 
         <button
           type="button"
-          className={`send-btn${canSend ? ' is-active' : ''}`}
+          className={`send-btn${canSend ? ' is-active' : ''}${ripple ? ' ripple' : ''}`}
           disabled={!canSend}
-          onClick={onSend}
+          onClick={handleSendClick}
           aria-label={editing ? 'Save changes' : 'Send message'}
         >
           {sending ? (

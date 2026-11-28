@@ -2113,3 +2113,123 @@ textarea:focus-visible {
   justify-content: center;
   gap: 5px;
 }
+
+/* ==========================================================================
+   MESSAGE SEND ANIMATION — smooth "pop" jab bubble render hota hai
+   (sirf naye message par chalti hai; scroll se purane dobara animate nahi hote)
+   ========================================================================== */
+
+.msg-slot {
+  animation: slot-in 0.3s var(--ease) both;
+}
+
+@keyframes slot-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* apna message — neeche se uthta hua, halka right se */
+.bubble.pop-me {
+  transform-origin: 100% 100%;
+  animation: pop-me 0.36s cubic-bezier(0.22, 1.12, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes pop-me {
+  0% {
+    opacity: 0;
+    transform: translate3d(10px, 16px, 0) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(0, -1px, 0) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* support ka message — left se halka slide */
+.bubble.pop-them {
+  transform-origin: 0% 100%;
+  animation: pop-them 0.34s cubic-bezier(0.22, 1.06, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes pop-them {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, 12px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* send button — tap par chhota ripple */
+.send-btn.is-active {
+  position: relative;
+  overflow: visible;
+}
+
+.send-btn.is-active::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 122, 255, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.send-btn.ripple::after {
+  animation: send-ripple 0.5s var(--ease) both;
+}
+
+@keyframes send-ripple {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+/* send hone par icon ka halka "fly" nudge */
+.send-btn.ripple svg {
+  animation: send-fly 0.42s var(--ease) both;
+}
+
+@keyframes send-fly {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  45% {
+    transform: translate(3px, -3px) scale(0.86);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+/* typing dots ko thoda smooth */
+@media (prefers-reduced-motion: reduce) {
+  .msg-slot,
+  .bubble.pop-me,
+  .bubble.pop-them,
+  .send-btn.ripple::after,
+  .send-btn.ripple svg,
+  .row {
+    animation: none !important;
+  }
+}
