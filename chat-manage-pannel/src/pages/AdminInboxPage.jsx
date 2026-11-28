@@ -5,7 +5,7 @@ import { useToast } from '../components/Toast.jsx';
 import { useChatList } from '../hooks/useChatList.js';
 import { api, DATA_MODE, MODE_REASON } from '../lib/api.js';
 import { listTime } from '../lib/format.js';
-import { formatIndianMobile, initialsOf, toneOf } from '../lib/people.js';
+import { contactLine, formatIndianMobile, initialsOf, toneOf } from '../lib/people.js';
 import { SUPPORT } from '../data/constants.js';
 import { navigate } from '../hooks/useHashRoute.js';
 
@@ -186,7 +186,7 @@ export default function AdminInboxPage() {
                           <span className="user-preview">
                             {last
                               ? `${last.from === 'support' ? 'You: ' : ''}${last.text}`
-                              : `${formatIndianMobile(profile.mobile)} · new user`}
+                              : `${contactLine(profile)} · new user`}
                           </span>
                           {unread > 0 && <span className="unread-badge">{unread}</span>}
                         </span>

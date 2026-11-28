@@ -97,14 +97,18 @@ const withId = (snapshot) => ({ id: snapshot.id, ...snapshot.data() });
 
 const previewOf = (msg) => {
   if (!msg) return null;
-  if (msg.text) return msg.text.length > 90 ? `${msg.text.slice(0, 90)}…` : msg.text;
+  if (msg.text) {
+    const flat = msg.text.replace(/\s*\n\s*/g, ' · ');
+    return flat.length > 90 ? `${flat.slice(0, 90)}…` : flat;
+  }
   const first = (msg.attachments || [])[0];
   if (!first) return 'Message';
   return first.kind === 'image' ? '📷 Photo' : `📎 ${first.name}`;
 };
 
 const cleanProfile = (profile) => ({
-  name: String(profile?.name || '').trim(),
+  // email optional — guest users bina email ke bhi chat bana sakte hain.
+  name: String(profile?.name || '').trim() || 'Guest',
   mobile: String(profile?.mobile || '').replace(/\D/g, ''),
   email: String(profile?.email || '').trim().toLowerCase(),
 });
@@ -143,8 +147,8 @@ export const api = {
 
   async upsertChat(profile) {
     const clean = cleanProfile(profile);
-    if (!clean.name || !clean.mobile || !clean.email) {
-      throw new Error('Name, mobile number and email are required');
+    if (!clean.mobile) {
+      throw new Error('Mobile number is required');
     }
     const chatId = chatIdFor(clean);
     const ref = chatRef(chatId);
@@ -187,6 +191,11 @@ export const api = {
       (snap) => onData(snap.docs.map(withId)),
       (err) => onError?.(err),
     );
+  },
+
+  async getChat(chatId) {
+    const snap = await getDoc(chatRef(chatId));
+    return snap.exists() ? withId(snap) : null;
   },
 
   subscribeChat(chatId, onData, onError) {
@@ -282,6 +291,20 @@ export const api = {
     if (message.from === 'support') await markOppositeRead(chatId, 'support');
 
     return { id: ref.id, ...message };
+  },
+
+  /** Ek saath kai messages (onboarding sequence) — same order me save hote hain. */
+  async sendMessages(chatId, payloads) {
+    const list = Array.isArray(payloads) ? payloads : [];
+    let last = null;
+    // thoda gap taaki createdAt order bana rahe
+    let stamp = Date.now();
+    for (const payload of list) {
+      stamp += 1;
+      last = await this.sendMessage(chatId, { ...payload, createdAt: stamp });
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    return last;
   },
 
   async editMessage(chatId, messageId, text) {

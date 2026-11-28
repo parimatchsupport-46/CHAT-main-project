@@ -53,6 +53,8 @@ export const api = {
 
   subscribeChats: (onData, onError) => poll(() => request('/chats'), onData, onError),
 
+  getChat: (chatId) => request(`/chats/${chatId}`),
+
   subscribeChat: (chatId, onData, onError) =>
     poll(() => request(`/chats/${chatId}`), onData, onError),
 
@@ -61,6 +63,18 @@ export const api = {
 
   sendMessage: (chatId, message) =>
     request(`/chats/${chatId}/messages`, { method: 'POST', body: JSON.stringify(message) }),
+
+  /** Ek saath kai messages (onboarding sequence) — order same rehta hai. */
+  sendMessages: async (chatId, payloads) => {
+    let last = null;
+    for (const payload of payloads || []) {
+      last = await request(`/chats/${chatId}/messages`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    }
+    return last;
+  },
 
   editMessage: (chatId, messageId, text) =>
     request(`/chats/${chatId}/messages/${messageId}`, {

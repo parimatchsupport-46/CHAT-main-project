@@ -7,7 +7,7 @@ Ye zip me poora **source code** hai. `node_modules` aur `dist` jaan bujh kar nah
 
 ```
 help-center-chat/
-├─ chat-page/            ← USER app (profile + chat with support)
+├─ chat-page/            ← USER app (seedha chat — koi login form nahi)
 ├─ chat-manage-pannel/   ← ADMIN app (saare users + reply)
 ├─ dev-server/           ← local backend (Firebase na ho to ye chalta hai)
 ├─ scripts/              ← env helpers
@@ -45,8 +45,14 @@ localStorage share hota hai).
 
 - **Brand name:** Help Center
 - **Support agent:** Rahul Sharma · Help Center · Support
-- **Support avatar:** `public/support-agent.png` (header, login logo, favicon — sab jagah)
+- **Support avatar:** `public/support-agent.png` (chat header, favicon — sab jagah)
 - **Mode:** `.env` na hone par app khud **local mode** me chalti hai (dev-server, port 4317)
+- **User app me koi login/form nahi** — khulte hi ye flow chalta hai:
+  1. **Popup:** auto User ID (jaise `1D54TD`) + problem chuno
+  2. Chat me `User ID` + `Problem` jata hai, phir welcome message aata hai
+  3. **Popup:** language chuno (English / हिन्दी) → wo bhi message ban kar jati hai
+  4. Support ka message: "Thanks for choosing your preferred language…"
+- UID aur language save rehti hain — reload par popup dobara nahi aate
 - Demo data: admin inbox me pehle se 2 users (Aarav Mehta, Priya Nair)
 
 ## Firebase cloud mode (optional)

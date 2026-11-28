@@ -4,7 +4,7 @@ import ChatScreen from '../components/ChatScreen.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useChatSession } from '../hooks/useChatSession.js';
 import { api, DATA_MODE, MAX_BYTES } from '../lib/api.js';
-import { formatIndianMobile, firstNameOf, initialsOf, toneOf } from '../lib/people.js';
+import { contactLine, firstNameOf, formatIndianMobile, initialsOf, isRealMobile, toneOf } from '../lib/people.js';
 import { navigate } from '../hooks/useHashRoute.js';
 
 /** ADMIN — ek user ke saath chat. User ki messages par sirf copy/reply. */
@@ -26,7 +26,7 @@ export default function AdminChatPage({ chatId }) {
     initials: initialsOf(profile?.name || ''),
     tone: toneOf(profile?.mobile),
     online: false,
-    subtitle: profile ? formatIndianMobile(profile.mobile) : 'Connecting…',
+    subtitle: profile ? contactLine(profile) : 'Connecting…',
     highlightSubtitle: false,
   };
 
@@ -54,29 +54,35 @@ export default function AdminChatPage({ chatId }) {
       onBack={() => navigate('/')}
       infoSheet={{
         title: profile?.name || 'User',
-        subtitle: profile
-          ? `${formatIndianMobile(profile.mobile)} · ${profile.email}`
-          : 'Details load ho rahi hain…',
+        subtitle: profile ? contactLine(profile) : 'Details load ho rahi hain…',
         actions: [
-          {
-            key: 'copy-mobile',
-            label: 'Copy mobile number',
-            icon: <Copy width={20} height={20} strokeWidth={1.9} color="#5AC8FA" />,
-            onClick: () => profile && copy(formatIndianMobile(profile.mobile), 'Mobile number'),
-          },
-          {
-            key: 'copy-email',
-            label: 'Copy email id',
-            icon: <Mail width={20} height={20} strokeWidth={1.9} color="#007AFF" />,
-            onClick: () => profile && copy(profile.email, 'Email id'),
-          },
+          ...(profile && isRealMobile(profile.mobile)
+            ? [
+                {
+                  key: 'copy-mobile',
+                  label: 'Copy mobile number',
+                  icon: <Copy width={20} height={20} strokeWidth={1.9} color="#5AC8FA" />,
+                  onClick: () => copy(formatIndianMobile(profile.mobile), 'Mobile number'),
+                },
+              ]
+            : []),
+          ...(profile?.email
+            ? [
+                {
+                  key: 'copy-email',
+                  label: 'Copy email id',
+                  icon: <Mail width={20} height={20} strokeWidth={1.9} color="#007AFF" />,
+                  onClick: () => copy(profile.email, 'Email id'),
+                },
+              ]
+            : []),
           {
             key: 'profile',
             label: 'View user profile',
             icon: <User width={20} height={20} strokeWidth={1.9} color="#8E8E93" />,
             onClick: () =>
               notify(
-                profile ? `${profile.name} · ${profile.email}` : 'Profile load ho rahi hai',
+                profile ? `${profile.name} · ${contactLine(profile)}` : 'Profile load ho rahi hai',
               ),
           },
           ...(DATA_MODE === 'local'

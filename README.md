@@ -5,7 +5,7 @@ apni CSS aur apna `package.json` khud rakhte hain — kisi ki cheez doosre ke fo
 
 ```
 .
-├─ chat-page/              ← USER app (profile setup + chat with support)
+├─ chat-page/              ← USER app (seedha chat with support — koi form nahi)
 ├─ chat-manage-pannel/     ← ADMIN app (saare users ki list + chat)
 ├─ dev-server/             ← sirf development ka chhota backend (Firebase na hone par)
 ├─ package.json            ← root commands (setup / dev / build / lint / reset)
@@ -225,11 +225,16 @@ git push
 ## Kaun kya karta hai
 
 **chat-page (user)**
-- Pehla screen: **profile details** — name, mobile, email (validation ke saath)
-- Save hone par `localStorage` me — **dobara nahi puchha jayega**
+- **Koi login/profile form nahi** — app khulte hi onboarding shuru
+- **Step 1 — popup:** auto-generated **User ID** (jaise `1D54TD`) + problem chuno
+  (Deposit / Withdrawal / Account / Bonus / Other)
+- Problem chunte hi chat me bhejta hai: `User ID: 1D54TD` + `Problem: Deposit problem`,
+  phir support ka welcome aata hai — *"Welcome to Parimatch Help Center / How can I help you today?"*
+- **Step 2 — popup:** language chuno (English 🇬🇧 / हिन्दी 🇮🇳) → wo bhi message ban kar jati hai
+- Uske baad support ka dusra message: *"Thanks for choosing your preferred language…"*
+- UID + language `localStorage` me rehti hain, isliye reload par popup dobara nahi aate
 - Chat: reply, apni message edit/delete, copy, image + PDF/file, lightbox, ticks
-- Support ke messages par sirf copy/reply
-- Info sheet me: Edit my profile, Log out
+- Info sheet me: **Start a new chat** (nayi UID + naya chat)
 
 **chat-manage-pannel (admin)**
 - Home: **saare users ki list** — naam, last message, time, unread badge, search

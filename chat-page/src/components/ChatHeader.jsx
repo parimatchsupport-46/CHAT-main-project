@@ -24,7 +24,10 @@ export default function ChatHeader({ peer, typing, onOpenInfo, onBack, backLabel
           {peer.online && <span className="avatar-dot" />}
         </span>
         <span className="header-text">
-          <span className="header-name">{peer.name}</span>
+          <span className="header-name">
+            {peer.name}
+            {peer.badge && <span className="header-badge">{peer.badge}</span>}
+          </span>
           <span
             className={`header-status${typing ? ' is-typing' : ''}${
               peer.highlightSubtitle && !typing ? ' is-online' : ''

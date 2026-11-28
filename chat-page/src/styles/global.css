@@ -1,5 +1,5 @@
 /* ==========================================================================
-   EDEN · CHAT PAGE — iOS style, fully light
+   HELP CENTER · CHAT PAGE — iOS style, fully light
    Palette: iOS system colours (htmlcolorcodes.com system blue / green / red)
    ========================================================================== */
 
@@ -2182,4 +2182,374 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 5px;
+}
+
+/* ==========================================================================
+   BOOT / LOADING + ERROR SCREEN (koi profile form nahi)
+   ========================================================================== */
+
+.boot-screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--white);
+  text-align: center;
+}
+
+.boot-spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid var(--hairline);
+  border-top-color: var(--blue);
+  animation: boot-spin 0.8s linear infinite;
+}
+
+@keyframes boot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.boot-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray);
+}
+
+.boot-sub {
+  font-size: 12.5px;
+  color: var(--gray-3);
+  max-width: 280px;
+  line-height: 1.45;
+}
+
+.boot-retry {
+  margin-top: 4px;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 22px;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boot-retry:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================================
+   ONBOARDING — UID + problem popup, language popup
+   ========================================================================== */
+
+.gate-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: gate-fade 0.18s ease both;
+}
+
+@keyframes gate-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.gate-card {
+  width: 100%;
+  max-width: 400px;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 22px 20px 20px;
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.28);
+  animation: gate-pop 0.22s var(--ease) both;
+}
+
+@keyframes gate-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.gate-brand {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--blue);
+}
+
+/* --- UID box --- */
+
+.uid-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--blue-tint);
+  border: 1px solid #d6e7ff;
+  text-align: center;
+}
+
+.uid-cap {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue-600);
+}
+
+.uid-value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.uid-note {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--gray);
+}
+
+/* --- gate text --- */
+
+.gate-title {
+  margin: 18px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.gate-title.center {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 19px;
+}
+
+.gate-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--gray);
+}
+
+.gate-sub.center {
+  text-align: center;
+}
+
+/* --- problem options --- */
+
+.gate-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.gate-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 13px;
+  background: var(--white);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.gate-option:hover:not(:disabled) {
+  background: var(--fill-2);
+}
+
+.gate-option.is-on {
+  border-color: var(--blue);
+  background: var(--blue-tint);
+}
+
+.gate-radio {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1.8px solid var(--gray-2);
+  background: var(--white);
+  position: relative;
+  transition: border-color 0.15s ease;
+}
+
+.is-on .gate-radio {
+  border-color: var(--blue);
+}
+
+.is-on .gate-radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.gate-option-label {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* --- language options --- */
+
+.lang-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 15px;
+  background: var(--white);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.lang-option:hover:not(:disabled) {
+  background: var(--fill-2);
+}
+
+.lang-option.is-on {
+  border-color: var(--blue);
+  background: var(--blue-tint);
+}
+
+.flag-ico {
+  flex: none;
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+
+.lang-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lang-native {
+  flex: 1;
+  font-size: 12.5px;
+  color: var(--gray);
+}
+
+/* --- error + CTA --- */
+
+.gate-error {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--red);
+  text-align: center;
+}
+
+.gate-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.gate-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gate-cta:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* chat ke footer me UID */
+.footnote-uid {
+  font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 420px) {
+  .gate-card {
+    padding: 18px 16px 16px;
+    border-radius: 20px;
+  }
+
+  .uid-value {
+    font-size: 23px;
+  }
+
+  .gate-option,
+  .lang-option {
+    padding: 11px 12px;
+  }
+}
+
+/* header me chhota UID badge */
+.header-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.header-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--gray);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }

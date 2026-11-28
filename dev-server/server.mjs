@@ -27,16 +27,7 @@ const minsAgo = (m) => now() - m * 60_000;
 
 const makeChatId = (mobile) => `u_${String(mobile).replace(/\D/g, '')}`;
 
-const welcomeMessage = (name) => ({
-  id: randomUUID(),
-  from: 'support',
-  text: `Hi ${String(name).trim().split(/\s+/)[0] || 'there'}! Welcome to Help Center 👋 Main Rahul hoon, Help Center support team se. Apni query batao — main yahin help karunga.`,
-  attachments: [],
-  replyTo: null,
-  edited: false,
-  status: 'read',
-  createdAt: now(),
-});
+/** Naya chat khaali start hota hai — welcome message user app khud bhejti hai. */
 
 const newMessage = (data) => ({
   id: randomUUID(),
@@ -51,7 +42,10 @@ const newMessage = (data) => ({
 
 const previewOf = (msg) => {
   if (!msg) return null;
-  if (msg.text) return msg.text.length > 90 ? `${msg.text.slice(0, 90)}…` : msg.text;
+  if (msg.text) {
+    const flat = msg.text.replace(/\s*\n\s*/g, ' · ');
+    return flat.length > 90 ? `${flat.slice(0, 90)}…` : flat;
+  }
   const first = (msg.attachments || [])[0];
   if (!first) return 'Message';
   return first.kind === 'image' ? '📷 Photo' : `📎 ${first.name}`;
@@ -223,11 +217,12 @@ const server = createServer(async (req, res) => {
       if (req.method === 'POST') {
         const body = await readBody(req);
         const profile = body.profile || {};
+        // email optional — guest users bina email ke bhi chat bana sakte hain.
         const mobile = String(profile.mobile || '').replace(/\D/g, '');
-        const name = String(profile.name || '').trim();
         const email = String(profile.email || '').trim().toLowerCase();
-        if (!mobile || !name || !email) {
-          return send(res, 400, { error: 'name, mobile and email are required' });
+        const name = String(profile.name || '').trim() || 'Guest';
+        if (!mobile) {
+          return send(res, 400, { error: 'mobile is required' });
         }
 
         const id = makeChatId(mobile);
@@ -237,7 +232,7 @@ const server = createServer(async (req, res) => {
             id,
             profile: { name, mobile, email },
             createdAt: now(),
-            messages: [welcomeMessage(name)],
+            messages: [],
           };
           db.chats.push(chat);
         } else {
