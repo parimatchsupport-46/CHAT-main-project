@@ -241,6 +241,11 @@ git push
 - **Tap → us user ke saath chat** khul jati hai
 - Reply, apni message edit/delete, image/PDF bhejna, user ki details copy
 - Chat kholte hi unread clear + user ke messages read (✓✓)
+- **Block / Unblock user** — inbox row ke ⊘ button se ya chat ke info sheet se.
+  Blocked user ka message server par ruk jata hai (403) aur user app me
+  *"Your account has been blocked"* banner dikhta hai
+- **Delete user** — inbox row ke 🗑 button se ya chat ke info sheet se.
+  User + saari messages hamesha ke liye delete (confirm dialog ke saath)
 
 ---
 

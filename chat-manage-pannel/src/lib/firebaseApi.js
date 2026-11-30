@@ -326,6 +326,30 @@ export const api = {
 
   markRead: (chatId, who) => markOppositeRead(chatId, who),
 
+  /** user ko block / unblock (blocked user ka message server-side rukta hai) */
+  async blockChat(chatId, blocked) {
+    await updateDoc(chatRef(chatId), {
+      blocked: Boolean(blocked),
+      blockedAt: blocked ? Date.now() : null,
+    });
+  },
+
+  /** user + saare messages + attachment chunks delete */
+  async deleteChat(chatId) {
+    const snap = await getDocs(messagesCol(chatId));
+    for (const d of snap.docs) {
+      try {
+        await deleteAttachmentChunks(chatId, d.id);
+      } catch {
+        /* chunks na ho to theek */
+      }
+    }
+    const batch = writeBatch(db);
+    snap.docs.forEach((d) => batch.delete(d.ref));
+    batch.delete(chatRef(chatId));
+    await batch.commit();
+  },
+
   async resetDemo() {
     throw new Error('Demo reset sirf local mode me hota hai');
   },

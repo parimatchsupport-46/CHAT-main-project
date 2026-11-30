@@ -76,6 +76,16 @@ export const api = {
 
   loadAttachment: async (_chatId, _messageId, attachment) => attachment?.dataUrl || '',
 
+  /** user ko block / unblock */
+  blockChat: (chatId, blocked) =>
+    request(`/chats/${chatId}/block`, {
+      method: 'POST',
+      body: JSON.stringify({ blocked }),
+    }),
+
+  /** user + saari messages hamesha ke liye delete */
+  deleteChat: (chatId) => request(`/chats/${chatId}`, { method: 'DELETE' }),
+
   resetDemo: () => request('/reset', { method: 'POST' }),
 
   health: () => request('/health'),

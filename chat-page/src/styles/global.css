@@ -2673,3 +2673,27 @@ textarea:focus-visible {
     animation: none !important;
   }
 }
+
+/* blocked user ke liye composer ki jagah banner */
+.closed-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 18px;
+  margin: 0 12px 12px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--gray);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.closed-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}

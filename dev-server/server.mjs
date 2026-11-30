@@ -70,6 +70,8 @@ const chatView = (chat) => ({
   lastMessage: chat.lastMessage || null,
   unread: chat.unread || 0,
   messageCount: chat.messages.length,
+  blocked: Boolean(chat.blocked),
+  blockedAt: chat.blockedAt || null,
 });
 
 /* ------------------------------- seed data -------------------------------- */
@@ -260,6 +262,9 @@ const server = createServer(async (req, res) => {
 
       if (req.method === 'POST') {
         const body = await readBody(req);
+        if (chat.blocked && body.from !== 'support') {
+          return send(res, 403, { error: 'This user is blocked' });
+        }
         const msg = newMessage(body);
         if (!msg.text && msg.attachments.length === 0) {
           return send(res, 400, { error: 'empty message' });
@@ -323,6 +328,27 @@ const server = createServer(async (req, res) => {
       syncChatMeta(chat);
       save();
       return send(res, 200, { ok: true });
+    }
+
+    // /api/chats/:id/block  (POST) — user ko block / unblock
+    if (parts[1] === 'chats' && parts[2] && parts[3] === 'block' && req.method === 'POST') {
+      const chat = findChat(parts[2]);
+      if (!chat) return send(res, 404, { error: 'chat not found' });
+      const body = await readBody(req);
+      chat.blocked = body.blocked !== false;
+      chat.blockedAt = chat.blocked ? now() : null;
+      syncChatMeta(chat);
+      save();
+      return send(res, 200, chatView(chat));
+    }
+
+    // /api/chats/:id  (DELETE) — user + saari messages hamesha ke liye delete
+    if (parts[1] === 'chats' && parts[2] && parts.length === 3 && req.method === 'DELETE') {
+      const idx = db.chats.findIndex((c) => c.id === parts[2]);
+      if (idx === -1) return send(res, 404, { error: 'chat not found' });
+      db.chats.splice(idx, 1);
+      save();
+      return send(res, 200, { ok: true, id: parts[2] });
     }
 
     // /api/reset — demo data wapas

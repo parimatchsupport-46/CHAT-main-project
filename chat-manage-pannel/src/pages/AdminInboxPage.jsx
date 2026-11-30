@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Cloud, MoreHoriz, Page, Refresh, Search, ServerConnection, Xmark } from 'iconoir-react';
+import { Cloud, MoreHoriz, Page, Prohibition, Refresh, Search, ServerConnection, Trash, Xmark } from 'iconoir-react';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ActionSheet from '../components/ActionSheet.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useChatList } from '../hooks/useChatList.js';
@@ -16,6 +17,8 @@ export default function AdminInboxPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirm, setConfirm] = useState(null); // { type: 'delete'|'block'|'unblock', chat }
+  const [working, setWorking] = useState(false);
 
   const sorted = useMemo(
     () =>
@@ -46,6 +49,37 @@ export default function AdminInboxPage() {
       return matchesQuery && matchesFilter;
     });
   }, [sorted, query, filter]);
+
+  const doDelete = async () => {
+    const target = confirm?.chat;
+    if (!target) return;
+    setWorking(true);
+    try {
+      await api.deleteChat(target.id);
+      notify('User deleted');
+    } catch (err) {
+      notify(err?.message || 'Delete nahi hua', 'warn');
+    } finally {
+      setWorking(false);
+      setConfirm(null);
+    }
+  };
+
+  const doBlock = async () => {
+    const target = confirm?.chat;
+    if (!target) return;
+    const next = !target.blocked;
+    setWorking(true);
+    try {
+      await api.blockChat(target.id, next);
+      notify(next ? 'User blocked' : 'User unblocked');
+    } catch (err) {
+      notify(err?.message || 'Block nahi hua', 'warn');
+    } finally {
+      setWorking(false);
+      setConfirm(null);
+    }
+  };
 
   const resetDemo = async () => {
     try {
@@ -167,10 +201,12 @@ export default function AdminInboxPage() {
                 const unread = chat.unread || 0;
                 const last = chat.lastMessage;
                 return (
-                  <li key={chat.id}>
+                  <li key={chat.id} className="user-item">
                     <button
                       type="button"
-                      className={`user-row${unread ? ' has-unread' : ''}`}
+                      className={`user-row${unread ? ' has-unread' : ''}${
+                        chat.blocked ? ' is-blocked' : ''
+                      }`}
                       onClick={() => navigate(`/chat/${chat.id}`)}
                     >
                       <span className={`avatar tone-${toneOf(profile.mobile)}`}>
@@ -179,7 +215,10 @@ export default function AdminInboxPage() {
 
                       <span className="user-main">
                         <span className="user-line">
-                          <span className="user-name">{profile.name || 'Unknown user'}</span>
+                          <span className="user-name">
+                            {profile.name || 'Unknown user'}
+                            {chat.blocked && <span className="chip-blocked">Blocked</span>}
+                          </span>
                           <span className="user-time">{listTime(last?.at)}</span>
                         </span>
                         <span className="user-line">
@@ -192,6 +231,32 @@ export default function AdminInboxPage() {
                         </span>
                       </span>
                     </button>
+
+                    <span className="user-actions">
+                      <button
+                        type="button"
+                        className="user-more"
+                        aria-label={`Options for ${profile.name || 'user'}`}
+                        onClick={() =>
+                          setConfirm({ type: chat.blocked ? 'unblock' : 'block', chat })
+                        }
+                      >
+                        <Prohibition
+                          width={17}
+                          height={17}
+                          strokeWidth={2}
+                          color={chat.blocked ? '#34C759' : '#8E8E93'}
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        className="user-more is-danger"
+                        aria-label={`Delete ${profile.name || 'user'}`}
+                        onClick={() => setConfirm({ type: 'delete', chat })}
+                      >
+                        <Trash width={17} height={17} strokeWidth={2} color="#FF3B30" />
+                      </button>
+                    </span>
                   </li>
                 );
               })}
@@ -230,6 +295,34 @@ export default function AdminInboxPage() {
           ]}
         />
       </div>
+
+      <ConfirmDialog
+        open={confirm?.type === 'delete'}
+        title="Delete this user?"
+        message={`${confirm?.chat?.profile?.name || 'This user'} aur uski saari messages hamesha ke liye delete ho jayengi. Ye undo nahi hoga.`}
+        confirmLabel={working ? 'Deleting…' : 'Delete'}
+        onClose={() => setConfirm(null)}
+        onConfirm={doDelete}
+      />
+
+      <ConfirmDialog
+        open={confirm?.type === 'block'}
+        title="Block this user?"
+        message="Blocked user na message bhej payega na naya chat khol payega. Aap baad me unblock kar sakte hain."
+        confirmLabel={working ? 'Blocking…' : 'Block'}
+        onClose={() => setConfirm(null)}
+        onConfirm={doBlock}
+      />
+
+      <ConfirmDialog
+        open={confirm?.type === 'unblock'}
+        title="Unblock this user?"
+        message="Unblock karne ke baad user dobara message bhej payega."
+        confirmLabel={working ? 'Unblocking…' : 'Unblock'}
+        danger={false}
+        onClose={() => setConfirm(null)}
+        onConfirm={doBlock}
+      />
 
       <p className="footnote inbox-mode">
         {DATA_MODE === 'firebase' ? (

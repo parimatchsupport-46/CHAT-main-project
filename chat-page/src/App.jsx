@@ -26,7 +26,8 @@ function uidPeer(base, uid) {
 
 function ChatApp({ session, uid, onNewChat }) {
   const notify = useToast();
-  const { messages, status, send, edit, remove, markRead } = useChatSession(session.chatId);
+  const { chat, messages, status, send, edit, remove, markRead } = useChatSession(session.chatId);
+  const blocked = Boolean(chat?.blocked);
 
   // support ke messages user ne padh liye → read receipts
   useEffect(() => {
@@ -49,6 +50,8 @@ function ChatApp({ session, uid, onNewChat }) {
         chatId={session.chatId}
         meRole="user"
         peer={uidPeer(PEER, uid)}
+        closed={blocked}
+        closedText="Your account has been blocked. Please contact support."
         maxBytes={MAX_BYTES}
         onSend={({ text, attachments, replyTo }) =>
           send({ from: 'user', text, attachments, replyTo })

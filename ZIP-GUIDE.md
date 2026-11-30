@@ -53,6 +53,10 @@ localStorage share hota hai).
   3. **Popup:** language chuno (English / हिन्दी) → wo bhi message ban kar jati hai
   4. Support ka message: "Thanks for choosing your preferred language…"
 - UID aur language save rehti hain — reload par popup dobara nahi aate
+
+**Admin panel se:**
+- **Block / Unblock** — inbox row ke ⊘ button se ya chat ke info sheet se
+- **Delete user** — inbox row ke 🗑 button se ya chat ke info sheet se (confirm ke saath)
 - Demo data: admin inbox me pehle se 2 users (Aarav Mehta, Priya Nair)
 
 ## Firebase cloud mode (optional)

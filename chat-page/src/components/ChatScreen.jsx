@@ -27,6 +27,8 @@ export default function ChatScreen({
   footnote,
   typing = false,
   maxBytes,
+  closed = false,
+  closedText = 'This conversation is closed.',
 }) {
   const notify = useToast();
 
@@ -198,6 +200,12 @@ export default function ChatScreen({
           onQuoteClick={handleQuoteClick}
         />
 
+        {closed ? (
+          <div className="closed-bar">
+            <span className="closed-dot" aria-hidden="true" />
+            <span>{closedText}</span>
+          </div>
+        ) : (
         <Composer
           value={draft}
           onChange={setDraft}
@@ -215,6 +223,7 @@ export default function ChatScreen({
           onRemoveAttachment={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}
           maxBytes={maxBytes}
         />
+        )}
 
         <ActionSheet
           open={Boolean(actionsTarget)}
