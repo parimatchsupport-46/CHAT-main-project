@@ -108,7 +108,7 @@ export default function Composer({
           dataUrl,
         });
       } catch {
-        notify(`${label} read nahi hui`, 'warn');
+        notify(`${label} could not be read`, 'warn');
       }
     }
   };
@@ -192,7 +192,7 @@ export default function Composer({
         <button
           type="button"
           className="round-btn is-blue"
-          aria-label="Photo bhejo (gallery khulegi)"
+          aria-label="Send a photo (opens gallery)"
           title="Photo"
           onClick={() => imageInputRef.current?.click()}
         >
@@ -202,7 +202,7 @@ export default function Composer({
         <button
           type="button"
           className="round-btn is-gray"
-          aria-label="Document ya PDF bhejo"
+          aria-label="Send a document or PDF"
           title="Document / PDF"
           onClick={() => fileInputRef.current?.click()}
         >

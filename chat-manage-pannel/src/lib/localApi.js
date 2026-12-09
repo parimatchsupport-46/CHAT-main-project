@@ -63,11 +63,20 @@ export const api = {
   subscribeChat: (chatId, onData, onError) =>
     poll(() => request(`/chats/${chatId}`), onData, onError),
 
+  getMessages: (chatId) => request(`/chats/${chatId}/messages`),
+
   subscribeMessages: (chatId, onData, onError) =>
     poll(() => request(`/chats/${chatId}/messages`), onData, onError),
 
   sendMessage: (chatId, message) =>
     request(`/chats/${chatId}/messages`, { method: 'POST', body: JSON.stringify(message) }),
+
+  /* ------------------------- settings (Telegram) ------------------------- */
+
+  getSettings: () => request('/settings'),
+
+  saveSettings: (patch) =>
+    request('/settings', { method: 'PUT', body: JSON.stringify(patch) }),
 
   editMessage: (chatId, messageId, text) =>
     request(`/chats/${chatId}/messages/${messageId}`, {

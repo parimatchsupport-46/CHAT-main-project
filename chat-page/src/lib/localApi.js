@@ -21,7 +21,7 @@ const request = async (path, options = {}) => {
     // `/api` sirf local dev-server par chalta hai — production me Firebase mode hona chahiye.
     if (res.status === 405) {
       throw new Error(
-        'API is hosting par available nahi hai (405). Production me Firebase config zaroori hai — .env ya Vercel env vars check karo.',
+        'The API is not available on this host (405). Firebase config is required in production — check src/lib/config.js.',
       );
     }
     throw new Error(detail || `Request failed (${res.status})`);

@@ -193,6 +193,12 @@ export const api = {
     );
   },
 
+  /** Ek baar ke liye saare messages (Telegram notifications ke liye). */
+  async getMessages(chatId) {
+    const snap = await getDocs(query(messagesCol(chatId), orderBy('createdAt', 'asc')));
+    return snap.docs.map(withId).filter((m) => m.part !== true);
+  },
+
   subscribeMessages(chatId, onData, onError) {
     const q = query(messagesCol(chatId), orderBy('createdAt', 'asc'));
     return onSnapshot(
@@ -250,7 +256,7 @@ export const api = {
         } else {
           clearAttachmentChunks(chatId, ref.id);
           throw new Error(
-            `${att.name} (${Math.round(att.size / 1024)} KB) bhejne ke liye Firestore rules update karo — FIREBASE-SETUP.md §9 (1 line)`,
+            `${att.name} (${Math.round(att.size / 1024)} KB) bhejne ke liye Firestore rules update karo — README.md → Firestore rules`,
             { cause: err },
           );
         }
@@ -266,6 +272,16 @@ export const api = {
         from: message.from,
         text: previewOf(message),
         kind: message.attachments.length ? 'file' : 'text',
+        // attachments bhi rakho — admin app inhe Telegram par bhejti hai
+        attachments: (message.attachments || []).map((a) => ({
+          id: a.id,
+          name: a.name,
+          mime: a.mime,
+          kind: a.kind,
+          size: a.size,
+          dataUrl: a.chunked ? '' : a.dataUrl,
+          chunked: Boolean(a.chunked),
+        })),
         at: message.createdAt,
       },
       updatedAt: message.createdAt,
@@ -345,7 +361,22 @@ export const api = {
   },
 
   async resetDemo() {
-    throw new Error('Demo reset sirf local mode me hota hai');
+    throw new Error('Demo reset is only available in local mode');
+  },
+
+  /* ------------------------- settings (Telegram) ------------------------- */
+
+  /** App settings — Firestore me `settings/app` doc. */
+  async getSettings() {
+    await ready();
+    const snap = await getDoc(doc(db, 'settings', 'app'));
+    return snap.exists() ? snap.data() : {};
+  },
+
+  async saveSettings(patch) {
+    await ready();
+    await setDoc(doc(db, 'settings', 'app'), patch, { merge: true });
+    return patch;
   },
 
   /** start-up check: Firestore reachable hai aur rules allow karte hain? */

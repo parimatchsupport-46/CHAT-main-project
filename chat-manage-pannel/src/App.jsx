@@ -4,7 +4,9 @@ import { useHashRoute } from './hooks/useHashRoute.js';
 import AdminInboxPage from './pages/AdminInboxPage.jsx';
 import AdminChatPage from './pages/AdminChatPage.jsx';
 import AdminLoginPage from './pages/AdminLoginPage.jsx';
+import AdminSettingsPage from './pages/AdminSettingsPage.jsx';
 import { checkSession, signIn, signOutAdmin } from './lib/auth.js';
+import { useTelegramNotifications } from './hooks/useTelegramNotifications.js';
 import { DATA_MODE } from './lib/api.js';
 
 /** Boot screen — session check ke dauraan chhota sa splash. */
@@ -31,6 +33,9 @@ export default function App() {
   // checking → in | out | blocked
   const [authState, setAuthState] = useState({ status: 'checking' });
   const [notice, setNotice] = useState('');
+
+  // login ke baad background me Telegram notifications bhejta rehta hai
+  useTelegramNotifications(authState.status === 'in');
 
   useEffect(() => {
     let alive = true;
@@ -73,6 +78,8 @@ export default function App() {
     page = <Splash />;
   } else if (authState.status !== 'in') {
     page = <AdminLoginPage onLogin={handleLogin} notice={notice} />;
+  } else if (parts[0] === 'settings') {
+    page = <AdminSettingsPage admin={authState.user} onLogout={handleLogout} />;
   } else if (parts[0] === 'chat' && parts[1]) {
     page = (
       <AdminChatPage

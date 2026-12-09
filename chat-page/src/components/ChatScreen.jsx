@@ -70,7 +70,7 @@ export default function ChatScreen({
         notify('Message updated');
         resetComposer();
       } catch (err) {
-        notify(err?.message || 'Update nahi hua', 'warn');
+        notify(err?.message || 'Could not update the message', 'warn');
       } finally {
         setSending(false);
       }
@@ -86,7 +86,7 @@ export default function ChatScreen({
       setAttachments([]);
       setReplyTarget(null);
     } catch (err) {
-      notify(err?.message || 'Message send nahi hui', 'warn');
+      notify(err?.message || 'Message could not be sent', 'warn');
     } finally {
       setSending(false);
     }
@@ -259,7 +259,7 @@ export default function ChatScreen({
         <ConfirmDialog
           open={Boolean(deleteTarget)}
           title="Delete message?"
-          message="Ye message sabke liye hat jayegi. Undo nahi hoga."
+          message="This message will be removed for everyone. This cannot be undone."
           confirmLabel="Delete"
           onClose={() => setDeleteTarget(null)}
           onConfirm={async () => {
@@ -268,7 +268,7 @@ export default function ChatScreen({
               if (editing?.id === deleteTarget.id) resetComposer();
               notify('Message deleted');
             } catch (err) {
-              notify(err?.message || 'Delete nahi hua', 'warn');
+              notify(err?.message || 'Could not delete the message', 'warn');
             }
           }}
         />
@@ -276,7 +276,7 @@ export default function ChatScreen({
         <ConfirmDialog
           open={clearOpen}
           title="Clear chat history?"
-          message="Is chat ke saare messages hat jayenge."
+          message="All messages in this chat will be removed."
           confirmLabel="Clear"
           onClose={() => setClearOpen(false)}
           onConfirm={async () => {
@@ -285,7 +285,7 @@ export default function ChatScreen({
               resetComposer();
               notify('Chat cleared');
             } catch (err) {
-              notify(err?.message || 'Clear nahi hua', 'warn');
+              notify(err?.message || 'Could not clear the chat', 'warn');
             }
           }}
         />

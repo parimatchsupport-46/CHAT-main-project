@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Cloud, LogOut, MoreHoriz, Page, Prohibition, Refresh, Search, ServerConnection, Trash, Xmark } from 'iconoir-react';
+import { Cloud, LogOut, MoreHoriz, Page, Prohibition, Refresh, Search, ServerConnection, Settings, Trash, Xmark } from 'iconoir-react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ActionSheet from '../components/ActionSheet.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -274,6 +274,15 @@ export default function AdminInboxPage({ admin, onLogout }) {
           subtitle={admin?.email || `${SUPPORT.name} · ${SUPPORT.role}`}
           onClose={() => setMenuOpen(false)}
           actions={[
+            {
+              key: 'settings',
+              label: 'Settings',
+              icon: <Settings width={20} height={20} strokeWidth={1.9} color="#007AFF" />,
+              onClick: () => {
+                setMenuOpen(false);
+                navigate('/settings');
+              },
+            },
             {
               key: 'logout',
               label: 'Log out',

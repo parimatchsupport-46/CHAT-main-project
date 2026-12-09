@@ -18,8 +18,8 @@ const PORT = Number(process.env.PORT || 4317);
 const DATA_DIR = path.resolve(process.cwd(), '.data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
-/** @type {{ chats: any[] }} */
-let db = { chats: [] };
+/** @type {{ chats: any[], settings: Record<string, any> }} */
+let db = { chats: [], settings: {} };
 let writeTimer = null;
 
 const now = () => Date.now();
@@ -56,7 +56,22 @@ const lastOf = (chat) => chat.messages[chat.messages.length - 1] || null;
 const syncChatMeta = (chat) => {
   const last = lastOf(chat);
   chat.lastMessage = last
-    ? { from: last.from, text: previewOf(last), kind: last.attachments?.length ? 'file' : 'text', at: last.createdAt }
+    ? {
+        from: last.from,
+        text: previewOf(last),
+        kind: last.attachments?.length ? 'file' : 'text',
+        // attachments bhi — admin app inhe Telegram par bhejti hai
+        attachments: (last.attachments || []).map((a) => ({
+          id: a.id,
+          name: a.name,
+          mime: a.mime,
+          kind: a.kind,
+          size: a.size,
+          dataUrl: a.dataUrl || '',
+          chunked: Boolean(a.chunked),
+        })),
+        at: last.createdAt,
+      }
     : null;
   chat.updatedAt = last ? last.createdAt : chat.createdAt;
   chat.unread = chat.messages.filter((m) => m.from === 'user' && m.status !== 'read').length;
@@ -123,7 +138,7 @@ const seed = () => {
     ]),
   };
 
-  db = { chats: [aarav, priya] };
+  db = { chats: [aarav, priya], settings: db.settings || {} };
   db.chats.forEach(syncChatMeta);
 };
 
@@ -134,7 +149,7 @@ const load = async () => {
     const raw = await readFile(DB_FILE, 'utf8');
     const parsed = JSON.parse(raw);
     if (parsed && Array.isArray(parsed.chats)) {
-      db = parsed;
+      db = { ...parsed, settings: parsed.settings || {} };
       return;
     }
   } catch {
@@ -206,10 +221,17 @@ const server = createServer(async (req, res) => {
     if (parts[1] === 'health' && req.method === 'GET') {
       return send(res, 200, { ok: true, mode: 'local', chats: db.chats.length });
     }
+    if (parts[1] === 'pollog' && req.method === 'GET') {
+      const l = globalThis.__pollLog || [];
+      globalThis.__pollLog = [];
+      return send(res, 200, { count: l.length, at: l });
+    }
 
     // /api/chats
     if (parts[1] === 'chats' && parts.length === 2) {
       if (req.method === 'GET') {
+        if (!globalThis.__pollLog) globalThis.__pollLog = [];
+        globalThis.__pollLog.push(Date.now());
         const list = [...db.chats].sort(
           (a, b) => (b.lastMessage?.at || b.updatedAt) - (a.lastMessage?.at || a.updatedAt),
         );
@@ -349,6 +371,15 @@ const server = createServer(async (req, res) => {
       db.chats.splice(idx, 1);
       save();
       return send(res, 200, { ok: true, id: parts[2] });
+    }
+
+    // /api/settings — admin settings (Telegram bot token, chat id)
+    if (parts[1] === 'settings' && (req.method === 'GET' || req.method === 'PUT')) {
+      if (req.method === 'GET') return send(res, 200, db.settings || {});
+      const patch = await readBody(req);
+      db.settings = { ...(db.settings || {}), ...(patch || {}) };
+      save();
+      return send(res, 200, db.settings);
     }
 
     // /api/reset — demo data wapas

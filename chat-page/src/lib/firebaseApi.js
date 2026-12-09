@@ -259,7 +259,7 @@ export const api = {
         } else {
           clearAttachmentChunks(chatId, ref.id);
           throw new Error(
-            `${att.name} (${Math.round(att.size / 1024)} KB) bhejne ke liye Firestore rules update karo — FIREBASE-SETUP.md §9 (1 line)`,
+            `${att.name} (${Math.round(att.size / 1024)} KB) cannot be sent — update Firestore rules (see README.md)`,
             { cause: err },
           );
         }
@@ -275,6 +275,16 @@ export const api = {
         from: message.from,
         text: previewOf(message),
         kind: message.attachments.length ? 'file' : 'text',
+        // attachments bhi rakho — admin app inhe Telegram par bhejti hai
+        attachments: (message.attachments || []).map((a) => ({
+          id: a.id,
+          name: a.name,
+          mime: a.mime,
+          kind: a.kind,
+          size: a.size,
+          dataUrl: a.chunked ? '' : a.dataUrl,
+          chunked: Boolean(a.chunked),
+        })),
         at: message.createdAt,
       },
       updatedAt: message.createdAt,
@@ -344,7 +354,7 @@ export const api = {
   markRead: (chatId, who) => markOppositeRead(chatId, who),
 
   async resetDemo() {
-    throw new Error('Demo reset sirf local mode me hota hai');
+    throw new Error('Demo reset is only available in local mode');
   },
 
   /** start-up check: Firestore reachable hai aur rules allow karte hain? */

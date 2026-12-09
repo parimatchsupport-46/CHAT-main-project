@@ -41,7 +41,7 @@ function ChatApp({ session, uid, onNewChat }) {
       {status === 'error' && (
         <div className="conn-banner">
           <WarningTriangle width={15} height={15} strokeWidth={2} color="#FF9500" />
-          <span>Connection issue — retry ho raha hai…</span>
+          <span>Connection issue — retrying…</span>
         </div>
       )}
 
@@ -101,8 +101,8 @@ function AppInner() {
     return (
       <div className="boot-screen">
         <WarningTriangle width={26} height={26} strokeWidth={1.9} color="#FF9500" />
-        <span className="boot-text">Chat connect nahi ho payi</span>
-        <span className="boot-sub">{error?.message || 'Server se baat nahi ho rahi'}</span>
+        <span className="boot-text">Could not connect the chat</span>
+        <span className="boot-sub">{error?.message || 'Could not reach the server'}</span>
         <button type="button" className="boot-retry" onClick={retry}>
           Try again
         </button>

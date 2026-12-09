@@ -22,11 +22,11 @@ export default function ProblemGate({ uid, busy = false, onPick, error }) {
         <div className="uid-box">
           <span className="uid-cap">Your user ID</span>
           <span className="uid-value">{uid}</span>
-          <span className="uid-note">Save this ID — support isi se aapko pehchanega</span>
+          <span className="uid-note">Save this ID — support will identify you with it</span>
         </div>
 
         <h2 className="gate-title">What problem are you facing?</h2>
-        <p className="gate-sub">Apni problem chuno, taaki hum jaldi help kar sakein</p>
+        <p className="gate-sub">Choose your problem so we can help you faster</p>
 
         <div className="gate-options" role="radiogroup" aria-label="Problem list">
           {PROBLEMS.map((p) => (

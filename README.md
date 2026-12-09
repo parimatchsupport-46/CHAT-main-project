@@ -1,292 +1,320 @@
-# Help Center — 2 alag apps
+# Help Center — Chat (user app + admin panel)
 
-Project do **independent** apps me bata diya gaya hai. Dono apni files, apne components,
-apni CSS aur apna `package.json` khud rakhte hain — kisi ki cheez doosre ke folder me nahi hai.
+Do **independent** apps, ek hi Firebase project par:
 
 ```
 .
-├─ chat-page/              ← USER app (seedha chat with support — koi form nahi)
-├─ chat-manage-pannel/     ← ADMIN app (saare users ki list + chat)
-├─ dev-server/             ← sirf development ka chhota backend (Firebase na hone par)
-├─ package.json            ← root commands (setup / dev / build / lint / reset)
-└─ start-all.sh            ← teeno ek saath chalane wali script
+├─ chat-page/            ← USER app  (seedha chat — koi login/form nahi)
+├─ chat-manage-pannel/   ← ADMIN app (saare users + reply + block/delete)
+├─ dev-server/           ← local backend (sirf tab jab Firebase na chale)
+├─ package.json          ← root commands (setup / dev / build / lint / reset)
+└─ start-all.sh          ← teeno ek saath chalane wali script
 ```
 
-## 📌 Current status (2026-11-28, updated)
+| App | Local URL | Live |
+| --- | --- | --- |
+| User | <http://localhost:5173> | <https://chat-with-help-center.vercel.app> |
+| Admin | <http://localhost:5174> | <https://chat-8740.vercel.app> |
+| Backend (local) | <http://localhost:4317/api/health> | — |
+
+---
+
+## ⚡ Sirf 2 command me chalao
+
+```bash
+npm run setup     # pehli baar: dependencies install
+npm run dev       # backend + user app + admin app, sab ek saath
+```
+
+Bas. **Koi `.env` file nahi**, koi env var nahi, koi script nahi — Firebase config seedha code me hai.
+
+Baaki commands:
+
+```bash
+npm run dev -- --force   # port busy ho to purane process band karke start
+npm run build            # dono apps ka production build (dist/)
+npm run lint             # oxlint
+npm run reset            # local demo data reset (sirf local mode)
+```
+
+---
+
+## 📌 Abhi ka status
 
 | Cheez | Status |
 | --- | --- |
-| Dono apps (user + admin) | ✅ Chal rahi hain — features complete |
-| Build + lint | ✅ Clean (`npm run build`, `npm run lint` — 0 errors) |
-| **Firestore database** | ✅ **LIVE — padhna + likhna dono kaam kar rahe hain** (`chat-app-91f68`) |
-| **Firebase config** | ✅ Seedha JS me (`src/lib/config.js`) — **koi `.env` file nahi** |
-| Abhi data kahan | ☁️ **Cloud mode** — admin footer me `Firebase connected` |
-| Local fallback | 🟡 Backup ke liye maujood — Firestore fail ho to app khud shift ho jati hai |
-| **Admin login** | ✅ Bana hua — Email/Password provider ON, session yaad rehta hai, UID allow-list. Detail: `ADMIN-LOGIN.md` |
-| **Live URLs** | user → <https://chat-with-help-center.vercel.app> · admin → <https://chat-8740.vercel.app> |
-| **Firebase project** | ✅ **`chat-app-91f68`** (naya) — Anonymous ✅, Email/Password ✅, rules ✅, live test 0 errors |
-| **405 error fix** | ✅ `vercel.json` rewrite + config code me — deployment par bhi Firebase mode (detail: [`FIX-405.md`](./FIX-405.md)) |
-| Vercel: dono projects | 🔴 **Redeploy karna baaki** — naya config (`chat-app-91f68`) push hone ke baad. Koi env var nahi chahiye |
-
-**Aaj cloud mode me pura end-to-end test hua (asli Firestore par, mock nahi):**
-
-| Test | Result |
-| --- | --- |
-| Firestore REST — `GET chats` | ✅ `200`, documents aa rahe hain |
-| Firestore REST — `PATCH` (write) + read back + delete | ✅ `200`, `200`, `200` |
-| Onboarding: UID popup → problem → welcome → language | ✅ sahi order, koi extra message nahi |
-| Text message bhejna | ✅ Firestore me save |
-| Admin inbox me user dikha | ✅ (naam, last message, time) |
-| Admin reply → user tak pahuncha | ✅ |
-| Admin **Block user** | ✅ `blocked: true` Firestore me save, composer ki jagah blocked banner |
-| Console / page errors | **0** |
-
-> Test ke dauraan bane test users Firestore se **delete** kar diye gaye hain — database saaf hai
-> (4 purane test chats bache hain). Jaise hi koi asli user onboarding complete karega, wo admin
-> inbox me aa jayega.
+| Dono apps | ✅ Chal rahi hain — features complete |
+| Build + lint | ✅ 0 errors |
+| Firebase project | ✅ **`chat-app-91f68`** — Firestore live (read + write) |
+| Anonymous login (user app) | ✅ ON |
+| Email/Password login (admin) | ✅ ON |
+| Firestore rules | ✅ `request.auth != null` |
+| Config kahan | ✅ `src/lib/config.js` — **koi `.env` nahi** |
+| Live test (naya project) | ✅ onboarding → chat → message → Firestore me save, **0 errors** |
+| Vercel | 🟠 naya config push + **Redeploy** karna baaki |
 
 ---
 
-## Ek command me sab chalao (recommended)
+# 🔥 Firebase
 
-```bash
-npm run setup               # ek hi baar: dono apps ki dependencies install
-npm run dev                 # backend (4317) + user (5173) + admin (5174) — sab ek saath
-npm run dev -- --force      # purane atke hue process band karke fresh start
-```
+## Config kahan hai
 
-Script khud **health check** karta hai (teeno ready hone par hi "Sab chal raha hai" likhta hai)
-aur `Ctrl + C` par teeno process + ports saaf kar deta hai — koi orphan `vite` peeche nahi bachta.
-
-Baaki helpers: `npm run build`, `npm run lint`, `npm run reset` (sirf local demo data reset).
-
-Screenshots har app ke andar `preview/` folder me hain (aaj ke fresh, Firebase mode ke):
-`chat-page/preview/{onboarding,chat}.png` · `chat-manage-pannel/preview/{inbox,chat}.png`
-
-Dono apps ek hi data source se baat karte hain:
-
-| Mode | Kab | Data kahan |
-| --- | --- | --- |
-| **Cloud (abhi active)** | Firestore reachable ho | `chats/{chatId}` + `chats/{chatId}/messages/{id}` |
-| **Local fallback** | Firestore fail ho (offline / rules band) | `dev-server/` (port 4317) → `dev-server/.data/db.json` |
-
----
-
-## Port busy / "already in use" error
-
-App `vite` me `strictPort: true` hai — isliye port busy hone par chupchaap 5176 par shift nahi hoti,
-seedha error deti hai. Fix:
-
-```bash
-npm run dev -- --force     # 4317 / 5173 / 5174 par jo bhi hai band karke start
-```
-
-Ya sirf dekhna ho ki kaun rok raha hai:
-
-```bash
-ss -ltnp | grep -E ':4317|:5173|:5174'
-```
-
----
-
-## Manual chalane ka tarika (agar ek-ek karna ho)
-
-3 terminals kholo:
-
-```bash
-# 1) local backend
-cd dev-server && node server.mjs        # http://localhost:4317
-
-# 2) user app
-cd chat-page && npm install && npm run dev        # http://localhost:5173
-
-# 3) admin app
-cd chat-manage-pannel && npm install && npm run dev   # http://localhost:5174
-```
-
-Test karne ka best tarika: **do browser windows** — ek me `localhost:5173` (user),
-doosre me `localhost:5174` (admin). Message bhejo, doosri taraf ~1 sec me dikh jayega.
-
-Demo data: admin inbox me pehle se 2 users (Aarav, Priya) hain. `Reset demo data`
-se wapas original ho jata hai.
-
-> Ek hi browser ke do tabs me kholne se localStorage share hota hai — user app ka
-> profile whi rahega, isliye user ke liye alag browser/window use karo.
-
----
-
-## ☁️ Firebase — ab live hai
-
-> **Setup ka sabse chhota rasta:**
-> ```bash
-> npm run setup && npm run dev
-> ```
-> Bas. Config code me hai — **koi `.env` file banane ki zaroorat nahi**.
-> Poori detail: **[`FIREBASE-SETUP.md`](./FIREBASE-SETUP.md)**
-> Aaj ka test report: **[`FIREBASE-VERIFY.md`](./FIREBASE-VERIFY.md)** (kya-kya verify hua, HTTP codes)
-> Naya project set kar rahe ho? **[`SWITCH-FIREBASE-PROJECT.md`](./SWITCH-FIREBASE-PROJECT.md)** — kaunsi files badalni hain
-> + console me kya karna hai (checklist ke saath)
-
-Project `chat-app-91f68`. Config **seedha code me** hai — dono apps ki
-`src/lib/config.js` (6 line, same values). Koi `.env` file nahi chahiye.
-
-| Cheez | Value |
-| --- | --- |
-| Project | `chat-app-91f68` |
-| Database | Firestore (default) — live |
-| Chats | `chats/{chatId}` (profile, lastMessage, unread, counters) |
-| Messages | `chats/{chatId}/messages/{messageId}` |
-| Attachments | **6 MB per file** — chhote inline, bade `chunks` docs me (Firestore 1 MB doc limit ke liye) |
-| Realtime | Firestore `onSnapshot` — dono taraf ~1 sec me update |
-
-**Verified aaj (2026-11-28):** Firestore read + write dono `200` · onboarding (UID → problem →
-welcome → language) sahi order me · text message save · admin inbox me user · admin reply user tak ·
-admin **block** (`blocked: true`) Firestore me save. Console/page errors: **0**.
-
-### Config badalna ho to
-
-Config badalna ho to **dono apps ki `src/lib/config.js`** me wahi 6 line badal do:
+Dono apps ki **`src/lib/config.js`** (line 11–16) — same values:
 
 ```js
 export const firebaseConfig = {
-  apiKey: '...',
-  authDomain: '...',
-  projectId: '...',
-  storageBucket: '...',
-  messagingSenderId: '...',
-  appId: '...',
+  apiKey: 'AIzaSyC5dtORgk0VZyBYRU0k_QLsmxPkSEEePSw',
+  authDomain: 'chat-app-91f68.firebaseapp.com',
+  projectId: 'chat-app-91f68',
+  storageBucket: 'chat-app-91f68.firebasestorage.app',
+  messagingSenderId: '641346973987',
+  appId: '1:641346973987:web:d17b590d6f0b5b97405c96',
 };
 ```
 
-Badalne ke baad dev server restart karo. Koi `.env`, koi Vercel env var — kuch nahi chahiye.
+> Firebase **web config secret nahi hoti** — browser me by design dikhti hai. Asli security
+> Firestore rules se aati hai. Isliye ise code me rakhna safe hai.
 
-### Agar Firestore phir se fail ho (offline / rules band / quota)
+## Firestore structure
 
-App **crash nahi hoti** — start par 5 sec ka health check chalta hai, fail hone par
-automatic **local mode** (dev-server, port 4317) me chalti hai aur UI par reason dikhati hai.
-Failure 3 minute tak cache hoti hai taaki boot fast rahe. Turant dobara try karne ke liye:
+| Cheez | Path |
+| --- | --- |
+| Chat | `chats/{chatId}` → `{ profile, createdAt, updatedAt, lastMessage, unread, blocked }` |
+| Message | `chats/{chatId}/messages/{messageId}` |
+| Bade attachment ke parts | `chats/{chatId}/messages/part_*` (chunked) |
+| chatId | `u_<uid>` (6 char UID) |
+| Realtime | `onSnapshot` — dono taraf ~1 sec me update |
+| Attachment limit | **6 MB per file** (chhote inline, bade chunks me) |
+
+## Cloud vs local mode
+
+```
+config.js me values hain (hamesha hain)
+   ↓ start par 5 sec ka health check
+   ├─ pass → ☁️ Firebase mode   (admin footer: "Firebase connected")
+   └─ fail → 🟡 Local mode      (dev-server port 4317) + UI par reason
+```
+
+Fail hone par app **crash nahi** hoti — local mode me chal padti hai. Failure 3 minute cache
+hoti hai (fast boot ke liye). Turant retry:
 
 ```
 http://localhost:5173/?firebase=retry
 http://localhost:5174/?firebase=retry
 ```
 
-### Aage kya improve kar sakte hain (optional, abhi zaroorat nahi)
+## 🔄 Naya Firebase project lagana (purana remove karke)
 
-1. **Bade files:** abhi 6 MB tak chalte hain (chunks). Isse bada chahiye to
-   **Firebase Storage** me upload karke sirf URL message me rakhna better hai (bucket already bana hua hai).
-2. **Security:** abhi test rules (`allow read, write: if true`) hain — production se pehle
-   **Firebase Auth** + per-user rules lagana zaroori hai.
-3. **Admin login:** filhaal admin panel khula hai; Auth lagne par usse bhi protect karna hoga.
+**Sirf 3 files badalni hain:**
 
-**Firestore test rules (sirf development ke liye):**
+| # | File | Line | Kya |
+| --- | --- | --- | --- |
+| 1 | `chat-page/src/lib/config.js` | 11–16 | 6 values replace |
+| 2 | `chat-manage-pannel/src/lib/config.js` | 11–16 | wahi 6 values |
+| 3 | `chat-manage-pannel/src/lib/auth.js` | 21 | `ALLOWED_UIDS` me naya UID |
+
+**Plus console me (naye project par):**
+
+1. **Authentication → Get started** → **Anonymous** → Enable *(user app)*
+2. **Email/Password** → Enable *(admin login)*
+3. **Users → Add user** → email + password *(UID yahan milega)*
+4. **Firestore Database → Create database** → `asia-south1`
+5. **Firestore Rules** → neeche wali rules paste → **Publish**
+
+⚠️ **UID naye project me naya hota hai** — chahe email/password same rakho. UID na badla to
+admin login par *"Ye account admin panel ke liye allowed nahi hai"* aayega.
+
+Purana project delete karna optional hai — code se config hata dene ke baad wo use hi nahi hota.
+
+## Firestore rules (paste as-is)
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /chats/{chatId} {
-      allow read, write: if true;
+      allow read, write: if request.auth != null;
       match /messages/{messageId} {
-        allow read, write: if true;
+        allow read, write: if request.auth != null;
       }
     }
   }
 }
 ```
 
-⚠️ Ye demo rules hain — production me Auth + per-user rules lagao.
-
-Cloud mode me local demo users (Aarav/Priya) nahi dikhte — inbox sirf asli users dikhata hai.
-Database filhaal khaali hai; jaise hi koi user profile save karega, wo inbox me aa jayega.
+> Rules band hone par har read/write **403 PERMISSION_DENIED** deta hai aur app local mode me
+> chali jati hai. Production se pehle isse aur tight karna: user ko sirf apna chat, admin ko
+> custom claim (`admin: true`) se sab.
 
 ---
 
-## 📦 Repo size / GitHub push (important)
+# 🔐 Admin login
 
-Is workspace ka **asli code sirf ~1.7 MB** hai. Bhaari cheezein ye hain:
+Ek baar login, phir session yaad rehta hai (refresh / tab band karne par dobara nahi maangta).
 
-| Cheez | Size | Files | GitHub par jaani chahiye? |
-| --- | --- | --- | --- |
-| `chat-page/node_modules` | ~225 MB | 11,831 | ❌ kabhi nahi |
-| `chat-manage-pannel/node_modules` | ~225 MB | 11,831 | ❌ kabhi nahi |
-| `dist/` (build output) | ~1.2 MB | — | ❌ (`npm run build` se banta hai) |
-| `preview/*.png` (screenshots) | ~470 KB | 4 | 🟡 optional |
-| **Baaki poora source** | **~1.7 MB** | **~100** | ✅ haan |
+| Cheez | Value |
+| --- | --- |
+| Panel | <http://localhost:5174> |
+| Email / password | wahi jo Firebase Authentication → Users me hai |
+| Allowed UID | `chat-manage-pannel/src/lib/auth.js` → `ALLOWED_UIDS` |
 
-Agar download/push 450 MB+ ho raha hai to **node_modules zip me aa gaya hai** — wahi time kha raha hai.
+```js
+export const ALLOWED_UIDS = ['aapka-firebase-uid'];
+```
 
-### Fast tarika (seconds me push)
+**Kaam kaise karta hai:**
 
-1. Workspace se **`help-center-chat.zip`** download karo — **~1.1 MB, 113 files** (node_modules/dist ke bina,
-   config code me hi hai — koi extra setup nahi).
-2. Unzip → `git init` → `git add .` → commit → push.
-3. Naye machine par bas: `npm run setup` (node_modules wapas aa jayenge, `package-lock.json` pinned hai).
+```
+app khulta hai
+   ↓ session check (Firebase saved session)
+   ├─ login hai + UID allowed   → seedha Inbox     ✅ dobara login nahi
+   ├─ login nahi                → Login page
+   └─ login hai par UID allowed nahi → sign out + "Ye account allowed nahi hai"
+```
 
-### Agar galti se node_modules push ho gaya
+- **Logout** — inbox ke top-right **⋯** menu se, ya kisi chat ke info sheet se
+- **Demo login** (`admin@helpcenter.app` / `helpcenter`) — **sirf localhost** par, jab Firebase
+  na jude. Public site par ye box kabhi nahi dikhta; wahan saaf warning aati hai
+- Firebase me Email/Password ON na ho to error: *"Email/Password login ON nahi hai"*
+
+---
+
+# 📨 Telegram notifications
+
+Har **naya user** aur us user ka **har message** seedha aapke Telegram channel me
+aa jata hai — images, PDF aur baaki files bhi as-it-is bhej di jaati hain.
+
+## Setup (5 step)
+
+1. Telegram me **@BotFather** kholo → `/newbot` → naam + username do → **bot token** copy karo
+   (`123456789:AAH...` jaisa).
+2. Apna **channel** (ya group) banao → **Channel settings → Administrators → Add Admin**
+   me apne bot ko add karo, aur **Post Messages** ka permission do.
+   *(Bot channel ka admin nahi hoga to "chat not found" / "not enough rights" error aayega.)*
+3. Channel ka **chat id** lo:
+   - Public channel → `@channelname` (jaise `@helpcenter_updates`)
+   - Private channel → numeric id (`-1001234567890`)
+4. Admin panel kholo → upar **⋯ menu → Settings** → **Bot token** + **Chat id** paste karo.
+5. **Save** dabao → **Send test** dabao. Telegram par test message aa gaya = ho gaya ✅
+
+## Kya-kya jaata hai
+
+| Event | Channel me |
+|---|---|
+| Naya user | 🆕 naam, user ID, email, time |
+| User ka message | 💬 poora text + user ka naam/ID |
+| Support ka reply | 🛠 poora text |
+| Image | photo (caption me file + user) |
+| PDF / file | document (caption me file + user) |
+
+Teen toggle Settings page me hain: **New user notification**, **Message notification**,
+**Send photos & files**.
+
+## Kahan save hota hai
+
+- Firebase mode → Firestore `settings/app` doc ka `telegram` field (saare device par same)
+- Local mode → `dev-server/.data/db.json` ka `settings`
+- Browser me backup copy: `localStorage → helpcenter.telegram.v1`
+
+## Dhyaan rakho
+
+- Bot token sirf admin panel me daalna hai — code me hardcode nahi hota.
+- Duplicate nahi jaata: bheji hui notification ki id yaad rehti hai
+  (`localStorage → helpcenter.telegram.seen.v1`), isliye reload par purane messages
+  dobara nahi aate.
+- Bahut zyada messages ek saath aayein to Telegram thoda rate-limit karta hai —
+  sender khud gap rakhta hai, koi setting nahi chahiye.
+
+# 🧩 Features
+
+**chat-page (user)**
+- **Koi login/profile form nahi** — khulte hi onboarding shuru
+- **Step 1 — popup:** auto **User ID** (jaise `6AZS5U`) + problem chuno (Deposit / Withdrawal /
+  Account / Bonus / Other)
+- Problem chunte hi message jata hai: `User ID: …` + `Problem: …`, phir welcome:
+  *"Welcome to Parimatch Help Center / How can I help you today?"*
+- **Step 2 — popup:** language chuno (English 🇬🇧 / हिन्दी 🇮🇳) → wo bhi message ban kar jati hai
+- Uske baad: *"Thanks for choosing your preferred language…"*
+- UID + language `localStorage` me — reload par popup dobara nahi
+- Chat: reply, edit/delete, copy, image + PDF, lightbox, ticks, smooth send animation
+- Info sheet: **Start a new chat** (nayi UID + naya chat)
+
+**chat-manage-pannel (admin)**
+- Login zaroori (Firebase email + password)
+- Inbox: saare users — naam, last message, time, unread badge, search, All/Unread filter
+- Reply, edit/delete apni message, image/PDF, user details copy
+- Chat kholte hi unread clear + read receipts (✓✓)
+- **Block / Unblock** — inbox row ke ⊘ button se ya chat info sheet se
+  (blocked user ka message 403, user app me banner)
+- **Delete user** — inbox row ke 🗑 se ya info sheet se (confirm dialog)
+
+**Brand:** Help Center · **Support agent:** Rahul Sharma (`public/support-agent.png`)
+
+---
+
+# 🚀 Vercel deploy
+
+Har app ka apna project (Root Directory alag), dono me `vercel.json` pehle se hai:
+
+| Project | Root Directory | Framework |
+| --- | --- | --- |
+| User | `chat-page` | Vite |
+| Admin | `chat-manage-pannel` | Vite |
+
+1. GitHub par push (config code me hai — **koi env var nahi chahiye**)
+2. Vercel → **Deployments** → **⋯** → **Redeploy**
+3. Site kholo → hard refresh (`Ctrl+Shift+R`)
+
+Purane `VITE_FIREBASE_*` env vars pade hain to delete kar sakte ho — app unhe padhti hi nahi.
+
+> **`Request failed (405)` aaye?** Matlab deployment purana build serve kar raha hai, ya
+> `/api` rewrite me phans gaya. `vercel.json` me rewrite
+> `{ "source": "/((?!api/).*)", "destination": "/index.html" }` hona chahiye — aur config
+> code me hona chahiye (`.env` par depend nahi). Ab dono theek hain; sirf **Redeploy** karna hai.
+> Network tab me `chats` request `firestore.googleapis.com` par jaye = sahi build.
+
+---
+
+# 🛠 Aam galtiyan
+
+| Problem | Wajah | Fix |
+| --- | --- | --- |
+| Footer `Local mode · Anonymous login ON nahi hai` | Anonymous off | Authentication → **Anonymous** ON |
+| Footer `Local mode · Firestore rules block kar rahe hain` | rules `auth != null` maangte hain | rules paste (upar) |
+| `403 PERMISSION_DENIED` | rules band / database nahi bana | Firestore create + rules |
+| Admin login `auth/operation-not-allowed` | Email/Password off | Authentication → **Email/Password** ON |
+| Admin login `Ye account allowed nahi hai` | UID allow-list me nahi | `auth.js` → `ALLOWED_UIDS` |
+| `Request failed (405)` | purana build | Redeploy + hard refresh |
+| Port busy | purana vite chal raha | `npm run dev -- --force` |
+| Bada PDF/photo na jaye | 6 MB per file limit | chhota file bhejo |
+
+---
+
+# 📦 Zip / GitHub
+
+`help-center-chat.zip` me **poora source** hai (`node_modules`/`dist` ke bina).
+
+| Cheez | Size | GitHub par? |
+| --- | --- | --- |
+| `node_modules/` (har app) | ~225 MB | ❌ |
+| `dist/` | ~1.2 MB | ❌ (`npm run build`) |
+| `preview/*.png` | ~470 KB | 🟡 optional |
+| Source + config | ~1.7 MB | ✅ |
+
+```bash
+unzip help-center-chat.zip && cd help-center-chat
+npm run setup && npm run dev
+```
+
+Galti se `node_modules` push ho gaya:
 
 ```bash
 git rm -r --cached chat-page/node_modules chat-manage-pannel/node_modules
 git rm -r --cached chat-page/dist chat-manage-pannel/dist
-git commit -m "chore: drop node_modules/dist from repo"
-git push
+git commit -m "chore: drop node_modules/dist" && git push
 ```
 
 `.gitignore` me `node_modules/`, `dist/`, `.data/`, `*.log` hain.
 
-> Firebase config **code me** hai (git me jayega) — ye jaan bujh kar hai: web config secret nahi
-> hoti, aur isse har machine/Vercel par app turant chal jati hai.
-
----
-
-## Kaun kya karta hai
-
-**chat-page (user)**
-- **Koi login/profile form nahi** — app khulte hi onboarding shuru
-- **Step 1 — popup:** auto-generated **User ID** (jaise `1D54TD`) + problem chuno
-  (Deposit / Withdrawal / Account / Bonus / Other)
-- Problem chunte hi chat me bhejta hai: `User ID: 1D54TD` + `Problem: Deposit problem`,
-  phir support ka welcome aata hai — *"Welcome to Parimatch Help Center / How can I help you today?"*
-- **Step 2 — popup:** language chuno (English 🇬🇧 / हिन्दी 🇮🇳) → wo bhi message ban kar jati hai
-- Uske baad support ka dusra message: *"Thanks for choosing your preferred language…"*
-- UID + language `localStorage` me rehti hain, isliye reload par popup dobara nahi aate
-- Chat: reply, apni message edit/delete, copy, image + PDF/file, lightbox, ticks
-- Info sheet me: **Start a new chat** (nayi UID + naya chat)
-
-**chat-manage-pannel (admin)**
-- **Login zaroori** — Firebase email + password. Ek baar login, phir session yaad rehta hai
-  (refresh/tab band karne par dobara nahi maangta). Sirf allow-listed UID andar aa sakta hai.
-  Poori detail: **[`ADMIN-LOGIN.md`](./ADMIN-LOGIN.md)**
-- Home: **saare users ki list** — naam, last message, time, unread badge, search
-- **Tap → us user ke saath chat** khul jati hai
-- Reply, apni message edit/delete, image/PDF bhejna, user ki details copy
-- Chat kholte hi unread clear + user ke messages read (✓✓)
-- **Block / Unblock user** — inbox row ke ⊘ button se ya chat ke info sheet se.
-  Blocked user ka message server par ruk jata hai (403) aur user app me
-  *"Your account has been blocked"* banner dikhta hai
-- **Delete user** — inbox row ke 🗑 button se ya chat ke info sheet se.
-  User + saari messages hamesha ke liye delete (confirm dialog ke saath)
-
----
-
-## Commands
-
-Root me:
-
-```bash
-npm run setup       # dono apps ki dependencies
-npm run dev         # backend + user app + admin app
-npm run dev -- --force   # purane process band karke fresh start
-npm run build       # dono apps ka production build
-npm run lint
-npm run reset       # sirf local demo data
-```
-
-Har app ke andar:
-
-```bash
-npm run dev      # dev server
-npm run build    # production build (dist/)
-npm run preview  # build preview
-npm run lint     # oxlint
-```
+Screenshots: `chat-page/preview/{onboarding,chat}.png` ·
+`chat-manage-pannel/preview/{login,inbox,chat}.png`

@@ -17,19 +17,19 @@ const friendlyReason = (err) => {
   const msg = String(err?.message || '');
   const code = String(err?.code || '');
   if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
-    return 'Firebase me Anonymous login ON nahi hai (Authentication → Sign-in method)';
+    return 'Anonymous sign-in is off in Firebase (Authentication → Sign-in method)';
   }
   if (code === 'auth/configuration-not-found') {
-    return 'Firebase Authentication set up nahi hai (Authentication → Get started)';
+    return 'Firebase Authentication is not set up (Authentication → Get started)';
   }
   if (/has not been used|SERVICE_DISABLED|not enabled|disabled/i.test(msg)) {
-    return 'Firestore database enable nahi hai';
+    return 'Firestore database is not enabled';
   }
   if (/permission|insufficient|PERMISSION_DENIED/i.test(msg)) {
-    return 'Firestore rules block kar rahe hain';
+    return 'Firestore rules are blocking access';
   }
-  if (/timeout/i.test(msg)) return 'Firebase se connect nahi ho paya';
-  return 'Firebase available nahi hai';
+  if (/timeout/i.test(msg)) return 'Could not connect to Firebase';
+  return 'Firebase is not available';
 };
 
 const withTimeout = (promise, ms) =>
@@ -91,7 +91,7 @@ const recentFailure = MODE === 'firebase' ? readRecentFailure() : null;
 
 if (MODE === 'firebase' && recentFailure) {
   // pichhli baar connect fail hua tha — seedha local mode (fast boot)
-  MODE_REASON = recentFailure.reason || 'Firebase available nahi hai';
+  MODE_REASON = recentFailure.reason || 'Firebase is not available';
   MODE_DETAIL = recentFailure.detail || '';
 } else if (MODE === 'firebase') {
   try {

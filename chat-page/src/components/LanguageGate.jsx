@@ -20,7 +20,7 @@ export default function LanguageGate({ busy = false, onPick, error }) {
     <div className="gate-layer" role="dialog" aria-modal="true" aria-label="Choose language">
       <div className="gate-card">
         <h2 className="gate-title center">Select your language</h2>
-        <p className="gate-sub center">Apni bhasha chuno</p>
+        <p className="gate-sub center">Choose your language</p>
 
         <div className="lang-list" role="radiogroup" aria-label="Language list">
           {LANGUAGES.map((l) => (
