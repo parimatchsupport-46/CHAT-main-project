@@ -59,7 +59,13 @@ export const loadTelegramSettings = async (api) => {
   return fallback;
 };
 
-/** Settings save karo (dono jagah). */
+/**
+ * Settings save karo.
+ *
+ * Browser me hamesha save hoti hain (instant, offline bhi chalta hai).
+ * Cloud copy (Firestore / dev-server) best-effort hai — agar backend na ho
+ * (404/405) to save fail nahi hota, bas `synced: false` aa jata hai.
+ */
 export const saveTelegramSettings = async (api, value) => {
   const clean = {
     botToken: String(value.botToken || '').trim(),
@@ -69,8 +75,21 @@ export const saveTelegramSettings = async (api, value) => {
     sendFiles: Boolean(value.sendFiles),
   };
   writeLocal(clean);
-  await api.saveSettings?.({ telegram: clean });
-  return clean;
+
+  let synced = false;
+  let syncError = '';
+  try {
+    if (api.saveSettings) {
+      await api.saveSettings({ telegram: clean });
+      synced = true;
+    }
+  } catch (err) {
+    // 404/405 = backend nahi hai (purana dev-server ya static hosting).
+    // Save phir bhi ho gaya hai — browser me.
+    syncError = err?.message || 'Cloud save failed';
+  }
+
+  return { ...clean, synced, syncError };
 };
 
 export const isConfigured = (s) => Boolean(s?.botToken && s?.chatId);

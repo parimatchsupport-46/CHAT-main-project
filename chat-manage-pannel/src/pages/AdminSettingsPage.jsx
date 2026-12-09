@@ -27,6 +27,8 @@ export default function AdminSettingsPage({ admin, onLogout }) {
   const [testing, setTesting] = useState(false);
   const [bot, setBot] = useState(null);
   const [error, setError] = useState('');
+  const [sync, setSync] = useState('');
+  const [botError, setBotError] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -45,15 +47,21 @@ export default function AdminSettingsPage({ admin, onLogout }) {
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
-  const checkBot = async () => {
+  const checkBot = async (quiet = true) => {
     if (!form.botToken.trim()) return setBot(null);
     try {
       const info = await getBotInfo(form.botToken.trim());
       setBot(info);
-      setError('');
+      setBotError('');
+      return info;
     } catch (err) {
       setBot(null);
-      setError(`Bot token galat hai — ${err.message}`);
+      const why = /unauthorized/i.test(err?.message || '')
+        ? 'Token Telegram ne accept nahi kiya'
+        : err?.message || 'Bot check failed';
+      setBotError(why);
+      if (!quiet) setError(why);
+      return null;
     }
   };
 
@@ -63,12 +71,10 @@ export default function AdminSettingsPage({ admin, onLogout }) {
     try {
       const clean = await saveTelegramSettings(api, form);
       setForm(clean);
-      notify('Settings saved');
-      if (clean.botToken) {
-        getBotInfo(clean.botToken)
-          .then(setBot)
-          .catch(() => setBot(null));
-      }
+      setSync(clean.synced ? 'cloud' : 'device');
+      notify(clean.synced ? 'Settings saved' : 'Settings saved on this device');
+      setError('');
+      if (clean.botToken) checkBot(true);
     } catch (err) {
       setError(err?.message || 'Could not save settings');
       notify(err?.message || 'Could not save settings', 'warn');
@@ -156,6 +162,10 @@ export default function AdminSettingsPage({ admin, onLogout }) {
                     <span>
                       Connected as <b>@{bot.username}</b>
                     </span>
+                  </p>
+                ) : botError ? (
+                  <p className="set-hint">
+                    ⚠️ {botError} — token dobara check karo. Save phir bhi ho gaya hai.
                   </p>
                 ) : (
                   <p className="set-hint">
@@ -245,6 +255,13 @@ export default function AdminSettingsPage({ admin, onLogout }) {
                     <b className="is-off">Off — token aur chat id bharo</b>
                   )}
                 </p>
+
+                {sync === 'device' && (
+                  <p className="set-hint">
+                    Saved on this browser. Cloud copy nahi bani (backend ne 404 diya) —
+                    notifications phir bhi chalengi, bas dusre device par dobara daalni hongi.
+                  </p>
+                )}
               </section>
 
               {/* ------------------------- account ------------------------- */}
@@ -260,8 +277,9 @@ export default function AdminSettingsPage({ admin, onLogout }) {
               </section>
 
               <p className="set-foot">
-                Settings Firestore me <code>settings/app</code> doc me save hoti hain —
-                saare devices par same rahengi.
+                Settings sabse pehle browser me save hoti hain, phir cloud
+                (<code>settings/app</code>) me copy hoti hain — cloud na chale to bhi
+                notifications kaam karti hain.
               </p>
             </>
           )}

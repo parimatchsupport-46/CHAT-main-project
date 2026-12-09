@@ -216,6 +216,19 @@ Teen toggle Settings page me hain: **New user notification**, **Message notifica
 - Local mode → `dev-server/.data/db.json` ka `settings`
 - Browser me backup copy: `localStorage → helpcenter.telegram.v1`
 
+## Agar save karte waqt error aaye
+
+| Error | Matlab | Fix |
+|---|---|---|
+| **Request failed (404)** | Purana dev-server chal raha hai (`/api/settings` route hi nahi) | Server restart karo: `npm run dev-server`. Ya phir ignore karo — settings **browser me save ho jaati hain**, notifications chalengi |
+| **Request failed (405)** | Vercel par static hosting, backend nahi | Firebase mode me settings Firestore me jaati hain — koi dikkat nahi |
+| **Unauthorized** | Bot token galat / delete ho gaya | @BotFather se token dobara copy karo |
+| **chat not found** | Chat id galat, ya bot channel me add nahi | Bot ko channel ka **admin** banao |
+| **not enough rights** | Bot admin hai par "Post Messages" permission nahi | Channel → Administrators → bot → Post Messages ✅ |
+
+> Settings 2 jagah save hoti hain: pehle **browser** (hamesha), phir **cloud**
+> (`settings/app`). Cloud fail ho to bhi notification kaam karti hai.
+
 ## Dhyaan rakho
 
 - Bot token sirf admin panel me daalna hai — code me hardcode nahi hota.
