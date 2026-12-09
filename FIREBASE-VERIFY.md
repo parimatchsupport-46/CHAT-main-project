@@ -11,14 +11,11 @@ Project: **`chat-main-project`**
 
 | File | Status |
 | --- | --- |
-| `chat-page/.env` | ✅ 6 keys bhari hui |
-| `chat-manage-pannel/.env` | ✅ same 6 keys (dono files identical) |
-| `chat-page/.env.example` | ✅ template (khaali naam, git me jayega) |
-| `chat-manage-pannel/.env.example` | ✅ template |
+| `chat-page/src/lib/config.js` | ✅ Firebase config (6 line) |
+| `chat-manage-pannel/src/lib/config.js` | ✅ same config |
 
-```bash
-npm run env        # ⇒ mode : FIREBASE
-```
+> **Update:** `.env` system hata diya gaya hai — config ab seedha code me hai.
+> Koi `npm run env` command nahi.
 
 ---
 
@@ -123,13 +120,10 @@ Vercel steps: **[`FIREBASE-SETUP.md` §6](./FIREBASE-SETUP.md)**.
 ## 7. Dobara verify karna ho to (30 second)
 
 ```bash
-# 1) config check
-npm run env                     # ⇒ mode : FIREBASE
-
-# 2) servers
+# 1) servers
 npm run dev
 
-# 3) browser
+# 2) browser
 #    user  → http://localhost:5173   (UID popup aana chahiye)
 #    admin → http://localhost:5174   (footer: Firebase connected)
 ```

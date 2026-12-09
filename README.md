@@ -19,11 +19,11 @@ apni CSS aur apna `package.json` khud rakhte hain — kisi ki cheez doosre ke fo
 | Dono apps (user + admin) | ✅ Chal rahi hain — features complete |
 | Build + lint | ✅ Clean (`npm run build`, `npm run lint` — 0 errors) |
 | **Firestore database** | ✅ **LIVE — padhna + likhna dono kaam kar rahe hain** (`chat-main-project`) |
-| `.env` (dono apps) | ✅ Bani hui hai, 6 `VITE_FIREBASE_*` values ke saath |
+| **Firebase config** | ✅ Seedha JS me (`src/lib/config.js`) — **koi `.env` file nahi** |
 | Abhi data kahan | ☁️ **Cloud mode** — admin footer me `Firebase connected` |
 | Local fallback | 🟡 Backup ke liye maujood — Firestore fail ho to app khud shift ho jati hai |
 | **Admin login** | ✅ Bana hua — session yaad rehta hai + UID allow-list. Firebase me Email/Password **ON karna baaki** (1 min) → `ADMIN-LOGIN.md` |
-| **405 error fix** | ✅ `vercel.json` rewrite + config fallback — `.env` ke bina bhi Firebase mode (detail: [`FIX-405.md`](./FIX-405.md)) |
+| **405 error fix** | ✅ `vercel.json` rewrite + config code me — deployment par bhi Firebase mode (detail: [`FIX-405.md`](./FIX-405.md)) |
 | Vercel: admin project | ✅ 6 env vars set hain (`chat-main-project-wtke`, saare environments) → **Redeploy** karna baaki |
 | Vercel: user project | 🟡 Confirm karna baaki — us deployment me bhi wahi 6 vars daalo |
 
@@ -118,15 +118,15 @@ se wapas original ho jata hai.
 
 > **Setup ka sabse chhota rasta:**
 > ```bash
-> npm run setup && npm run env:create && npm run dev
+> npm run setup && npm run dev
 > ```
-> `env:create` dono apps ki `.env` khud bana deta hai. Poori detail:
-> **[`FIREBASE-SETUP.md`](./FIREBASE-SETUP.md)** · check: **`npm run env`**
+> Bas. Config code me hai — **koi `.env` file banane ki zaroorat nahi**.
+> Poori detail: **[`FIREBASE-SETUP.md`](./FIREBASE-SETUP.md)**
 > Aaj ka test report: **[`FIREBASE-VERIFY.md`](./FIREBASE-VERIFY.md)** (kya-kya verify hua, HTTP codes)
 > Naya project set kar rahe ho? **[`FIREBASE-RULES.md`](./FIREBASE-RULES.md)** — console me 2 switch ON karne hain
 
-Project `chat-main-project`, config dono apps ke `.env` me hai, aur Firestore database
-**ban chuka hai** — apps seedha cloud par chal rahi hain (admin footer: *Firebase connected*).
+Project `chat-main-project`. Config **seedha code me** hai — dono apps ki
+`src/lib/config.js` (6 line, same values). Koi `.env` file nahi chahiye.
 
 | Cheez | Value |
 | --- | --- |
@@ -143,18 +143,20 @@ admin **block** (`blocked: true`) Firestore me save. Console/page errors: **0**.
 
 ### Config badalna ho to
 
-Dono apps ke `.env` me same values daalo (dono copies alag rakhi gayi hain — "apni cheez apne paas"):
+Config badalna ho to **dono apps ki `src/lib/config.js`** me wahi 6 line badal do:
 
-```env
-VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=...
-VITE_FIREBASE_PROJECT_ID=...
-VITE_FIREBASE_STORAGE_BUCKET=...
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
+```js
+export const firebaseConfig = {
+  apiKey: '...',
+  authDomain: '...',
+  projectId: '...',
+  storageBucket: '...',
+  messagingSenderId: '...',
+  appId: '...',
+};
 ```
 
-Badalne ke baad dono dev servers restart. Note: `.env` git-ignored hai, `.env.example` repo me hai.
+Badalne ke baad dev server restart karo. Koi `.env`, koi Vercel env var — kuch nahi chahiye.
 
 ### Agar Firestore phir se fail ho (offline / rules band / quota)
 
@@ -215,7 +217,7 @@ Agar download/push 450 MB+ ho raha hai to **node_modules zip me aa gaya hai** �
 ### Fast tarika (seconds me push)
 
 1. Workspace se **`help-center-chat.zip`** download karo — **~1.1 MB, 113 files** (node_modules/dist ke bina,
-   dono `.env` files shamil).
+   config code me hi hai — koi extra setup nahi).
 2. Unzip → `git init` → `git add .` → commit → push.
 3. Naye machine par bas: `npm run setup` (node_modules wapas aa jayenge, `package-lock.json` pinned hai).
 
@@ -228,10 +230,10 @@ git commit -m "chore: drop node_modules/dist from repo"
 git push
 ```
 
-`.gitignore` me `node_modules/`, `dist/`, `.data/`, `*.log` aur dono `.env` already hain.
+`.gitignore` me `node_modules/`, `dist/`, `.data/`, `*.log` hain.
 
-> `.env` (Firebase config) zip me hai taaki aapka local setup turant chale, lekin `.gitignore`
-> use git se bahar rakhta hai — `.env.example` hi repo me jayega.
+> Firebase config **code me** hai (git me jayega) — ye jaan bujh kar hai: web config secret nahi
+> hoti, aur isse har machine/Vercel par app turant chal jati hai.
 
 ---
 
@@ -273,8 +275,6 @@ Root me:
 npm run setup       # dono apps ki dependencies
 npm run dev         # backend + user app + admin app
 npm run dev -- --force   # purane process band karke fresh start
-npm run env         # Firebase config check (kaunsi key missing hai)
-npm run env:create  # dono apps ki .env khud bana do (values auto)
 npm run build       # dono apps ka production build
 npm run lint
 npm run reset       # sirf local demo data

@@ -34,27 +34,20 @@ build command aur SPA rewrite khud set ho jate hain.
 
 ---
 
-## 2. Environment variables (dono projects me, same values)
+## 2. Environment variables — zaroorat NAHI ✅
 
-Project → **Settings** → **Environment Variables** → 6 keys add karo → Environment: **All**
+Firebase config **code me** hai (`src/lib/config.js`), isliye Vercel par kuch set karne ki
+zaroorat nahi. `.env` system hata diya gaya hai.
 
-```
-VITE_FIREBASE_API_KEY=AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w
-VITE_FIREBASE_AUTH_DOMAIN=chat-main-project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=chat-main-project
-VITE_FIREBASE_STORAGE_BUCKET=chat-main-project.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=3234886080
-VITE_FIREBASE_APP_ID=1:3234886080:web:1b07d9344638c23a539825
-```
-
-Ya `Bulk Edit` / `.env` paste option use karo — 6 line ek saath.
+**Purane env vars pade hain?** Hata sakte ho — app unhe padhti hi nahi:
+Project → Settings → Environment Variables → jo bhi `VITE_FIREBASE_*` dikhe → delete.
 
 ---
 
 ## 3. Deploy
 
-**Deploy** dabao. Pehli baar env vars add kiye hain to phir:
-**Deployments** → top deployment → **⋯** → **Redeploy** (env build-time padhte hain).
+**Deploy** dabao (ya purani deployment → **⋯** → **Redeploy**, taaki naya code jaye).
+Config pehle se build me hai — kuch bharne ki zaroorat nahi.
 
 ---
 

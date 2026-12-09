@@ -1,22 +1,13 @@
 /**
- * Firebase config .env file se aata hai (dono apps me same project).
- * Values na hone par — ya Firestore enable na hone par — app LOCAL DEV MODE
- * me chalti hai (dev-server/ folder, port 4317).
+ * FIREBASE CONFIG — seedha code me (koi .env file nahi).
+ *
+ * Firebase **web config secret nahi hoti** — ye browser me by design dikhti hai
+ * (dekho: DevTools → Network). Asli security **Firestore rules** se aati hai,
+ * isliye ise code me rakhna safe hai — `.env` ki zaroorat nahi.
+ *
+ * Project badalna ho to bas ye 6 line badal do (dono apps me same).
  */
-const env = import.meta.env;
-
-/**
- * FALLBACK CONFIG — bahut zaroori.
- *
- * `.env` git me nahi jaati (gitignored), isliye Vercel/GitHub build ke waqt values
- * milti hi nahi → app local mode me chali jaati hai → `/api` calls → 405 error.
- *
- * Isliye values yahan bhi rakhi hain. Firebase **web config secret nahi hoti** —
- * ye browser me by design dikhti hai; asli security Firestore rules se aati hai.
- *
- * `.env` me values ho to wahi jeetengi (yani project badalna ho to `.env` kaafi hai).
- */
-const FALLBACK = {
+export const firebaseConfig = {
   apiKey: 'AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w',
   authDomain: 'chat-main-project.firebaseapp.com',
   projectId: 'chat-main-project',
@@ -25,18 +16,10 @@ const FALLBACK = {
   appId: '1:3234886080:web:1b07d9344638c23a539825',
 };
 
-export const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY || FALLBACK.apiKey,
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || FALLBACK.authDomain,
-  projectId: env.VITE_FIREBASE_PROJECT_ID || FALLBACK.projectId,
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || FALLBACK.storageBucket,
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || FALLBACK.messagingSenderId,
-  appId: env.VITE_FIREBASE_APP_ID || FALLBACK.appId,
-};
-
 export const useFirebase = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
-export const API_BASE = env.VITE_API_BASE || '/api';
+/** Local dev-server ka base (sirf tab use hota hai jab Firebase na chale). */
+export const API_BASE = '/api';
 
 /**
  * Attachments

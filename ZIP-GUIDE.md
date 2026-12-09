@@ -10,7 +10,6 @@ help-center-chat/
 ├─ chat-page/            ← USER app (seedha chat — koi login form nahi)
 ├─ chat-manage-pannel/   ← ADMIN app (saare users + reply)
 ├─ dev-server/           ← local backend (Firebase na ho to ye chalta hai)
-├─ scripts/              ← env helpers
 ├─ package.json          ← root commands
 ├─ start-all.sh          ← teeno ek saath chalane wali script
 ├─ README.md             ← poori detail
@@ -50,8 +49,9 @@ localStorage share hota hai).
 - **Brand name:** Help Center
 - **Support agent:** Rahul Sharma · Help Center · Support
 - **Support avatar:** `public/support-agent.png` (chat header, favicon — sab jagah)
-- **Mode:** zip me **dono `.env` files pehle se bhari hui hain** → app seedha **Firebase cloud mode**
-  me chalti hai. `.env` hata do to app khud local mode (dev-server, port 4317) me shift ho jati hai
+- **Mode:** Firebase config **seedha code me** hai (`src/lib/config.js`) → app seedha **Firebase cloud
+  mode** me chalti hai. Koi `.env` file nahi, koi env var nahi. Firebase na chale to app khud
+  local mode (dev-server, port 4317) me shift ho jati hai
 - **Admin panel me login hai** — Firebase email+password, ek baar login ke baad session yaad
   rehta hai; UID allow-list se sirf aapka account andar aata hai (`ADMIN-LOGIN.md`)
 - **User app me koi login/form nahi** — khulte hi ye flow chalta hai:
@@ -68,22 +68,20 @@ localStorage share hota hai).
 
 ## Firebase cloud mode
 
-Project `chat-main-project` — zip me config pehle se hai, **kuch karna nahi**:
+Project `chat-main-project` — config **code me** hai (`src/lib/config.js`), **kuch karna nahi**.
+Koi `.env` file nahi, koi env var nahi.
 
-```bash
-npm run env             # ⇒ mode : FIREBASE  (verify)
-npm run env:create      # (sirf tab) .env dobara banana ho to
-```
+Project badalna ho to dono apps ki `src/lib/config.js` me ye 6 line badal do:
 
-Ya manually dono apps ke folder me `.env` banao (values same rakhna):
-
-```env
-VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=...
-VITE_FIREBASE_PROJECT_ID=...
-VITE_FIREBASE_STORAGE_BUCKET=...
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
+```js
+export const firebaseConfig = {
+  apiKey: '...',
+  authDomain: '...',
+  projectId: '...',
+  storageBucket: '...',
+  messagingSenderId: '...',
+  appId: '...',
+};
 ```
 
 Detail: `FIREBASE-SETUP.md` · asli test results: `FIREBASE-VERIFY.md`

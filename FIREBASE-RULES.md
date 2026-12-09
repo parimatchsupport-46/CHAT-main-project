@@ -1,26 +1,30 @@
-# 🔐 Naya Firebase project — jo console me ON karna hai
+# 🔐 Firebase project — ab bas Firestore Rules paste karni hain
 
-Project: **`chat-main-project`** (ye naya project hai, purana `chat-project-ecb1c` nahi)
+Project: **`chat-main-project`** (purana `chat-project-ecb1c` nahi)
 
-Code ready hai — bas console me **2 switch** ON karne hain, warna app local mode me chali jayegi.
+Code ready hai. Login wale dono switch **ON ho chuke hain** — ab bas **Firestore Rules**
+paste karni hain (Step 4), warna app local mode me chalti rehti hai.
 
 ---
 
-## ⚠️ Abhi kya problem hai (test kiya)
+## 📊 Abhi ka status (seedha Firebase se test kiya)
 
 | Test | Result |
 | --- | --- |
-| Firestore read (`GET chats`) | ❌ **403 PERMISSION_DENIED** — rules band hain |
-| Anonymous sign-in | ❌ `auth/admin-restricted-operation` — **provider OFF** |
-| Email/Password sign-in | ✅ ON (`INVALID_LOGIN_CREDENTIALS` — yani chalu hai) |
+| Anonymous sign-in | ✅ **ON ho gaya** (200, token mila) |
+| Email/Password sign-in | ✅ ON (admin login ke liye) |
+| Firestore read — anonymous token ke saath | ❌ **403 PERMISSION_DENIED** |
+| Firestore write — anonymous token ke saath | ❌ **403 PERMISSION_DENIED** |
 
-Iska matlab: **Firestore Security Rules** ne likh diya hai `request.auth != null`, lekin user app
-ke paas login hai hi nahi (usme koi form nahi) — isliye app anonimous auth karti hai. Wo
-provider OFF hone ki wajah se fail ho raha hai.
+**Matlab:** login theek ho gaya, bas **Firestore Rules** abhi bhi default "locked" hain
+(`allow read, write: if false`). Ab sirf **Step 4** — rules paste karna baaki hai.
+
+> Ye 403 aana normal hai jab database "production mode" me bana ho. Rules paste karte hi
+> chal jayega.
 
 ---
 
-# Step 1 — Anonymous login ON karo (zaroori)
+# Step 1 — Anonymous login ON karo ✅ (HO GAYA)
 
 <https://console.firebase.google.com> → project **chat-main-project**
 
@@ -31,7 +35,7 @@ provider OFF hone ki wajah se fail ho raha hai.
 
 > Ye user app ke liye hai — background me chalta hai, user ko koi login screen nahi dikhti.
 
-# Step 2 — Email/Password ON karo (admin panel ke liye)
+# Step 2 — Email/Password ON karo ✅ (HO GAYA)
 
 Wahi page (Authentication → **Sign-in method**) →
 
@@ -40,7 +44,7 @@ Wahi page (Authentication → **Sign-in method**) →
 
 > Ye admin panel ka login hai (`ADMIN-LOGIN.md`).
 
-# Step 3 — Admin user ka UID daalo
+# Step 3 — Admin user ka UID daalo (bataya nahi to skip karo)
 
 1. Authentication → **Users** tab
 2. Aapka admin account dhundo → **UID** column copy karo
@@ -56,7 +60,7 @@ export const ALLOWED_UIDS = [
 > **Zaroori:** naye project me user ka UID **naya** hoga, chahe email/password same rahe.
 > Purana UID (`DbinsAd4VQZJjvCOjjIUy7mPhmi2`) sirf purane project ka tha.
 
-# Step 4 — Firestore rules (agar database naya bana hai)
+# Step 4 — Firestore rules ⬅️ **AB YEHI BAAKI HAI**
 
 Firestore Database → **Rules** tab:
 
@@ -113,7 +117,7 @@ Agar footer me **`Local mode`** dikhe, to reason wahi ke wahi likha hoga:
 | --- | --- |
 | `chat-page/src/lib/config.js` | naya project config (fallback) |
 | `chat-manage-pannel/src/lib/config.js` | wahi |
-| dono `.env` | naya project (6 keys) |
+| dono `src/lib/config.js` | naya project config (6 line, hardcoded) |
 | `chat-page/src/lib/firebaseAuth.js` | **naya** — anonymous session (sirf user app) |
 | `chat-manage-pannel/src/lib/firebaseAuth.js` | **naya** — wahi (admin app bhi) |
 | dono `firebaseApi.js` | har call se pehle `ensureAuth()` |

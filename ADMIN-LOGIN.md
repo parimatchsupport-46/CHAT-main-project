@@ -70,7 +70,8 @@ session check (Firebase saved session)
 
 ## Local mode (Firebase off) me
 
-`.env` na ho to app local mode me chalti hai aur login page par ek **demo login** box dikhta hai:
+Agar Firebase connect na ho (anonymous/rules band) to app local mode me chalti hai aur login page
+par ek **demo login** box dikhta hai:
 
 ```
 admin@helpcenter.app  ·  helpcenter

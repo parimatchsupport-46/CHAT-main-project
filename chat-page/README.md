@@ -57,19 +57,21 @@ Local backend: `cd ../dev-server && node server.mjs`
 
 ## Firebase
 
-`.env.example` → `.env` karke apne Firebase project ki values bharo:
+Config **seedha code me** hai — `src/lib/config.js`:
 
-```env
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
+```js
+export const firebaseConfig = {
+  apiKey: '...',
+  authDomain: '...',
+  projectId: '...',
+  storageBucket: '...',
+  messagingSenderId: '...',
+  appId: '...',
+};
 ```
 
-Values bharne par app automatic **Firestore realtime** par chali jayegi (dev-server ki
-zarurat nahi). Poora step-by-step: root `README.md` me.
+**Koi `.env` file nahi chahiye** — app automatic **Firestore realtime** par chalti hai
+(dev-server ki zarurat nahi). Poora step-by-step: root `README.md` aur `FIREBASE-SETUP.md`.
 
 > **Attachment limit: 6 MB per file** (dono mode me).
 > Bada file Firestore me "chunks" (chhote docs) me tootkar jaata hai aur read karte waqt judta hai —

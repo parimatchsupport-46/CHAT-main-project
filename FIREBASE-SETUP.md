@@ -1,220 +1,103 @@
-# 🔥 Firebase Setup — step by step (simple)
+# 🔥 Firebase Setup
 
-> **Ek line me:** app aapke **laptop** par chalti hai, aur config wahi padhti hai —
-> `chat-page/.env` aur `chat-manage-pannel/.env`.
-> GitHub par rakhi file se app ko koi farak nahi padta (wo sirf document hai).
+> **Ek line me:** config **seedha code me** hai — `src/lib/config.js` (dono apps me).
+> **Koi `.env` file nahi**, koi Vercel env var nahi, koi script nahi.
+> `npm run setup` → `npm run dev` → bas.
 
-## ✅ Status (2026-11-28) — setup poora ho chuka hai
+---
+
+## ✅ Status (2026-11-28)
 
 | Cheez | Result |
 | --- | --- |
-| `chat-page/.env` | ✅ bani hui, 6 keys bhari hui |
-| `chat-manage-pannel/.env` | ✅ bani hui, same 6 keys |
-| `npm run env` | ✅ `⇒ mode : FIREBASE` |
-| Admin footer | ✅ **`Firebase connected`** |
-| Firestore read (`GET chats`) | ✅ HTTP `200` |
-| Firestore write (`PATCH` + read back + delete) | ✅ HTTP `200` / `200` / `200` |
-| Onboarding (UID → problem → welcome → language) Firestore par | ✅ sahi order, 0 errors |
-| Text message + admin reply + **block user** Firestore par | ✅ `blocked: true` save |
-| Firebase Storage bucket | ⚪ Zarurat nahi — app attachments **Firestore me chunks** ke roop me bhejti hai |
-
-> Iska matlab: **local machine par kuch karna nahi hai** — bas `npm run dev`.
-> Sirf Vercel par redeploy karna baaki hai (section 6).
+| Config kahan | `chat-page/src/lib/config.js` + `chat-manage-pannel/src/lib/config.js` |
+| `.env` files | ❌ hata di gayi (system hi remove) |
+| Project | **`chat-main-project`** |
+| Build ke time config | ✅ hamesha bundle me (postcard — kuch bharne ki zaroorat nahi) |
+| Vercel env vars | ❌ zaroorat nahi |
+| Firestore read / write | ✅ (jab rules theek hon) |
+| Anonymous login (user app) | ⚠️ **Console me ON karna hai** → [`FIREBASE-RULES.md`](./FIREBASE-RULES.md) |
+| Admin login (Email/Password) | ✅ provider ON hai |
 
 ---
 
-# ⚡ Sabse chhota rasta (yehi karo — 2 command)
+## Config kahan hai
 
-Project folder me terminal kholo (jahan `package.json` hai) aur bas:
+`chat-page/src/lib/config.js` (aur wahi cheez admin app me):
 
-```bash
-npm run setup        # pehli baar: node_modules install (2-3 min)
-npm run env:create   # dono apps ki .env khud ban jayegi ✅
-npm run dev          # sab start
+```js
+export const firebaseConfig = {
+  apiKey: 'AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w',
+  authDomain: 'chat-main-project.firebaseapp.com',
+  projectId: 'chat-main-project',
+  storageBucket: 'chat-main-project.firebasestorage.app',
+  messagingSenderId: '3234886080',
+  appId: '1:3234886080:web:1b07d9344638c23a539825',
+};
 ```
 
-Bas. `env:create` automatic dono folders me `.env` bana deta hai aapke live project
-(`chat-main-project`) ki values ke saath — koi copy-paste, koi dotfile drama nahi.
+**Project badalna ho to:** dono apps ki `config.js` me ye 6 line badal do → dev server restart.
+Bas. (Values: Firebase Console → Project settings → General → Your apps → Web app → Config.)
 
-Check karna ho ki sab theek hai:
-
-```bash
-npm run env
-```
-
-Output me `⇒ mode : FIREBASE` aana chahiye. Phir browser me:
-
-- user → <http://localhost:5173>
-- admin → <http://localhost:5174> → footer me **`Firebase connected`** (hara cloud icon)
+> Kyun code me rakhna theek hai? Firebase **web config secret nahi hoti** — `apiKey` browser me
+> by design dikhta hai. Asli security **Firestore rules** se aati hai (`FIREBASE-RULES.md`).
 
 ---
 
-# 🧠 Pehle ye samajh lo (2 minute — yahi confusion tha)
+## Kya kya hata diya
 
-Aapne GitHub par `env.example.txt` banayi. Problem do jagah thi:
-
-### Galti 1 — file ka naam galat
-
-| Aapne banaya | Hona chahiye |
+| Cheez | Status |
 | --- | --- |
-| `env.example.txt` ❌ | `.env.example` ✅ |
-| shuru me **dot nahi** hai | naam **dot se** shuru hota hai |
-| end me `.txt` hai | end me `.txt` **nahi** hota |
+| `chat-page/.env`, `chat-manage-pannel/.env` | 🗑️ deleted |
+| `.env.example` (dono) | 🗑️ deleted |
+| `scripts/create-env.mjs`, `scripts/check-env.mjs` | 🗑️ deleted (`scripts/` folder bhi) |
+| `npm run env`, `npm run env:create` | 🗑️ root commands se hata diye |
+| `.gitignore` ke `.env` lines | 🗑️ hata diye |
+| `import.meta.env` ka use | 🗑️ code me kahin nahi bacha |
 
-### Galti 2 — asli kaam hi GitHub par nahi tha
-
-Ye do alag-alag cheezein hain, inhe mix mat karo:
-
-| File | Kahan rehti hai | Andar kya | GitHub par? |
-| --- | --- | --- | --- |
-| **`.env`** | aapke **laptop** par, har app ke folder me | **asli values** | ❌ **kabhi nahi** (secret/production config) |
-| **`.env.example`** | same jagah | sirf khaali naam (`VITE_FIREBASE_API_KEY=`) | ✅ haan (template/documentation) |
-
-App **sirf `.env`** padhti hai. `.env.example` sirf ye batane ke liye hai ki kaunsi 6 keys chahiye.
-Isliye GitHub par file add karne se aapka local app Firebase se **nahi judega** — wo file aapke
-computer par chahiye.
-
-> Analogy: `.env.example` = form ka khaali photocopy jo daftar me lagti hai.
-> `.env` = aapki bhari hui asli form. Kaam asli form se hota hai, khaali copy se nahi.
-
----
-
-# 1️⃣ Agar zip use kar rahe ho (sabse aasan)
-
-`help-center-chat.zip` ke andar **dono `.env` files pehle se bhari hui hain**. Unzip karo aur
-seedha `npm run setup` → `npm run dev`. **Kuch banane ki zarurat nahi.**
-
-(Windows Explorer me dot wali files dikhne ke liye: View → Hidden items ✅ — warna samajh aayega
-ki file hai hi nahi. PowerShell me `dir -Force chat-page` se bhi dikhengi.)
-
----
-
-# 2️⃣ Agar GitHub se clone kiya hai
+Commands ab sirf itne hain:
 
 ```bash
-git clone https://github.com/parimatchsupport-46/CHAT-main-project.git
-cd CHAT-main-project
+npm run setup      # dependencies
+npm run dev        # backend + user + admin
+npm run build
+npm run lint
+npm run reset
+```
 
+---
+
+## Chalane ka tarika
+
+```bash
 npm run setup
-npm run env:create     # ← yahi .env bana dega
 npm run dev
 ```
 
-`env:create` na chale (purana version) to manually banao:
-
-```bash
-# Mac / Linux / Git Bash
-cp chat-page/.env.example chat-page/.env
-cp chat-manage-pannel/.env.example chat-manage-pannel/.env
-```
-
-Phir dono `.env` files ko Notepad/VS Code me kholo aur ye 6 lines daalo (values same rahengi):
-
-```env
-VITE_FIREBASE_API_KEY=AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w
-VITE_FIREBASE_AUTH_DOMAIN=chat-main-project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=chat-main-project
-VITE_FIREBASE_STORAGE_BUCKET=chat-main-project.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=3234886080
-VITE_FIREBASE_APP_ID=1:3234886080:web:1b07d9344638c23a539825
-```
-
-### Windows par `.env` file banane ka tarika (dot wali file)
-
-1. `chat-page` folder kholo
-2. Address bar me `cmd` type karke Enter → terminal khul jayega us folder me
-3. Ye chalao: `copy con .env` → phir 6 lines paste karo → `Ctrl+Z` → Enter
-   *(ya: Notepad kholo → paste → **File → Save As** → File name: **`.env`** → "Save as type" = **All Files** → Save)*
-4. Wahi cheez `chat-manage-pannel` folder me dohrao
-
-### Zaroori rules
-
-- file ka naam exactly **`.env`** (aage `.txt`, `.example` nahi)
-- har key **`VITE_`** se shuru — Vite sirf inhi values browser tak bhejta hai
-- `=` ke baad space nahi, quotes nahi
-- config **root folder me nahi**, har app ke apne folder me
-- banane ke baad **restart**: `Ctrl+C` → `npm run dev` (env sirf start par padhta hai)
-
----
-
-# 3️⃣ GitHub par kya theek karna hai (2 minute)
-
-Aapke repo me abhi galat naam se file hai. Fix:
-
-1. Repo kholo → `chat-page` → `env.example.txt` par click
-2. Upar right me ✏️ **pencil (Edit)** dabao
-3. File name box me naam badalo: `env.example.txt` → **`.env.example`** ✅
-4. **Commit changes**
-5. Wahi `chat-manage-pannel` folder me dohrao
-
-Bas. Ab repo me template sahi naam se hoga, aur naya banda `cp .env.example .env` kar payega.
-
-GitHub web UI dot wali file banata hai — file name box me `.env.example` type karna bilkul
-valid hai, koi error nahi aayega.
-
-**Delete karne wali cheez:** repo root me `.sudo_as_admin_successful` (0 byte) naam ki file hai —
-wo project ki nahi hai, delete kar do.
-
----
-
-# 4️⃣ Config values kahan se aati hain (console se)
-
-Naya project banana ho ya values khud verify karni ho:
-
-1. <https://console.firebase.google.com> → login
-2. Project chuno (`chat-main-project`) — ya **Add project** se naya
-3. ⚙️ **Project settings** → tab **General**
-4. Neeche **Your apps** → Web app (`</>`)
-   - pehle se nahi hai to **`</>`** dabao → naam do → **Register app**
-5. **SDK setup and configuration** → **Config** radio → `firebaseConfig` object se values copy karo
-
-| `.env` key | console me naam |
-| --- | --- |
-| `VITE_FIREBASE_API_KEY` | `apiKey` |
-| `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` |
-| `VITE_FIREBASE_PROJECT_ID` | `projectId` |
-| `VITE_FIREBASE_STORAGE_BUCKET` | `storageBucket` |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
-| `VITE_FIREBASE_APP_ID` | `appId` |
-
-### Firestore database bhi chahiye (data yahan save hota hai)
-
-1. Left menu → **Build → Firestore Database** → **Create database**
-2. Location: India ke liye **`asia-south1`**
-3. **Start in test mode** → **Create**
-4. **Rules** tab me paste karo:
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /chats/{chatId} {
-      allow read, write: if true;
-      match /messages/{messageId} {
-        allow read, write: if true;
-      }
-    }
-  }
-}
-```
-
-> Aapke `chat-main-project` me Firestore **bana hua hai aur chal raha hai** ✅
-> Ye steps sirf tab chahiye jab **naya project** banao.
-
----
-
-# 5️⃣ Verify — kaam hua ya nahi
-
-| Kahan dekho | Local mode (Firebase nahi juda) | ✅ Firebase mode |
+| App | URL | Kya dikhna chahiye |
 | --- | --- | --- |
-| Admin footer | `Local mode · <reason>` | **`Firebase connected`** |
-| User profile page | neeche chhota local-mode note | note **gayab** |
-| Firestore console → Data | khali | `chats` collection me doc |
-| Browser Network tab | `/api/...` | `firestore.googleapis.com` |
+| User | <http://localhost:5173> | UID + problem popup (koi form nahi) |
+| Admin | <http://localhost:5174> | Login page (Firebase email + password) |
+| Backend | <http://localhost:4317/api/health> | `{"ok":true,...}` |
 
-`npm run env` bhi bata dega: `⇒ mode : FIREBASE`.
+Admin login ke liye footer me **`Firebase connected`** dikhna chahiye. Detail:
+[`ADMIN-LOGIN.md`](./ADMIN-LOGIN.md).
 
-Config badalne ke baad cache bypass karna ho:
+---
+
+## Mode kaise tay hota hai
+
+```
+config.js me values hain? (hamesha hain)
+   ↓ haan
+start par Firestore se chhota test (health check, 5 sec timeout)
+   ↓
+   ├─ pass → ☁️ Firebase mode (footer: "Firebase connected")
+   └─ fail → 🟡 Local mode (dev-server port 4317) + UI par reason
+```
+
+Fail hone par app crash **nahi** hoti — local mode me chal padti hai aur reason dikhati hai
+(failure 3 minute cache hoti hai taaki boot fast rahe):
 
 ```
 http://localhost:5173/?firebase=retry
@@ -223,90 +106,47 @@ http://localhost:5174/?firebase=retry
 
 ---
 
-# 6️⃣ Vercel deployment — env vars yahan daalni hain ⚠️
+## Firestore database structure
 
-`.env` git me nahi jaati, isliye Vercel ko values **khud** deni padti hain (Environment Variables me).
-Warna build ke waqt config khaali rehta hai aur app local mode me chali jati hai.
-
-| Deployment | Kaunsi app | Env vars | Kya karna hai |
-| --- | --- | --- | --- |
-| `chat-main-project-wtke.vercel.app` | **admin** (`Help Center · Chat Manage`) | ✅ **6 vars pehle se set hain** (production + preview + development) | Sirf **Redeploy** (neeche step 4) |
-| `chat-main-project-7q2g.vercel.app` | **user** (`Help Center · Chat`) | 🟡 Confirm karo | Vars daalo → **Redeploy** |
-
-### Fix — dono Vercel projects me 6 variables (5 minute)
-
-**Har project ke liye alag-alag karna hai** (dono me same values):
-
-1. <https://vercel.com/dashboard> → apna project kholo
-2. **Settings** (top menu) → left me **Environment Variables**
-3. **Key** aur **Value** bharo, **Save** dabao — ye 6 baar:
-
-| Key | Value |
+| Cheez | Path |
 | --- | --- |
-| `VITE_FIREBASE_API_KEY` | `AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w` |
-| `VITE_FIREBASE_AUTH_DOMAIN` | `chat-main-project.firebaseapp.com` |
-| `VITE_FIREBASE_PROJECT_ID` | `chat-main-project` |
-| `VITE_FIREBASE_STORAGE_BUCKET` | `chat-main-project.firebasestorage.app` |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | `3234886080` |
-| `VITE_FIREBASE_APP_ID` | `1:3234886080:web:1b07d9344638c23a539825` |
+| Chat | `chats/{chatId}` → `{ profile, createdAt, updatedAt, lastMessage, unread, blocked }` |
+| Message | `chats/{chatId}/messages/{messageId}` |
+| Bade attachment ke parts | `chats/{chatId}/messages/part_*` (chunked, `part: true`) |
+| chatId format | `u_<uid>` (6 char UID) |
 
-Environment select karte waqt **Production + Preview + Development** teeno tick kar do
-(ya "All Environments").
-
-4. **Sabse zaroori step — REDEPLOY.** Env vars **build ke time** bundle me jaati hain.
-   Sirf Save karne se kuch nahi hoga:
-
-   - **Deployments** tab → sabse upar wali deployment → right side **⋯** → **Redeploy**
-   - (ya GitHub par koi bhi chhota commit push kar do, naya build khud chalega)
-
-5. Redeploy ke baad hard refresh (`Ctrl+Shift+R`) → admin footer me **`Firebase connected`**,
-   user app ke profile page se local-mode note gayab.
-
-### Verify (30 second)
-
-- admin URL kholo → footer me **Firebase connected** (hara cloud icon)
-- user URL kholo → profile bharo → "Continue to chat"
-- wapas admin URL refresh → aapka naam inbox me, unread badge ke saath ✅
-
-### Yaad rakhne wali baatein
-
-- **Vercel par `dev-server/` kaam nahi karta** — wo sirf local dev ke liye hai. Firebase mode me
-  uski zarurat bhi nahi (bundle me `/api` call hi nahi hoti — maine check kiya).
-- Env var badla → **hamesha redeploy** karo.
-- Agar Root Directory set hai (`chat-page` / `chat-manage-pannel`) to build command default
-  `npm run build`, output `dist` — theek hai. Root Directory khali ho to repo root me build hoga
-  aur dono apps ka build fail/confuse hoga.
-- Custom domain lagana ho to: Settings → Domains → add.
-
-### Netlify / GitHub Actions bhi chahiye to
-
-| Platform | Jagah |
-| --- | --- |
-| **Netlify** | Site configuration → **Environment variables** → phir **Deploys → Trigger deploy** |
-| **GitHub Actions** | Settings → Secrets → workflow me `env:` block |
-| **Firebase Hosting** | `.env.production` banao (usko bhi gitignore karo) |
+Realtime: `onSnapshot` — dono taraf ~1 second me update.
 
 ---
 
-# 7️⃣ Aam galtiyan
+## Aam galtiyan
 
 | Problem | Wajah | Fix |
 | --- | --- | --- |
-| Footer `Local mode` hi | `.env` nahi mili / naam `VITE_` ke bina / restart nahi kiya | `npm run env` chalao → jo missing ho wo bharo → restart |
-| GitHub par file add ki, app nahi juda | `.env` laptop par chahiye, GitHub par nahi | `npm run env:create` |
-| **`Request failed (405)`** | `.env` build me nahi tha → app local mode me → `/api` par POST, aur rewrite ne use static file par bheja | Fix ho chuka (`config.js` fallback + `vercel.json`) → **Redeploy** + hard refresh. Detail: [`FIX-405.md`](./FIX-405.md) |
-| **`Backend se connect nahi ho paya`** | dev-server nahi chal raha (sirf local) | `npm run dev` (ya `npm run dev-server`) |
-| `403 PERMISSION_DENIED` | Firestore database nahi bana / rules | console → Create database + rules |
-| File dikh hi nahi rahi | dot wali file hidden hai | `dir -Force` / View → Hidden items |
-| Bada PDF/photo na jaye | limit 6 MB per file hai | usse bada file Firebase Storage se bhejna padega |
+| Footer `Local mode · Firebase me Anonymous login ON nahi hai` | Anonymous sign-in off | Console → Authentication → Sign-in method → **Anonymous** ON |
+| Footer `Local mode · Firestore rules block kar rahe hain` | Rules `request.auth != null` maangte hain, auth nahi hua | Anonymous ON (`FIREBASE-RULES.md`) |
+| `403 PERMISSION_DENIED` | Rules galat / database nahi bana | [`FIREBASE-RULES.md`](./FIREBASE-RULES.md) |
+| Admin login par `auth/operation-not-allowed` | Email/Password off | Authentication → **Email/Password** ON |
+| Admin login par `Ye account allowed nahi hai` | UID allow-list me nahi | `chat-manage-pannel/src/lib/auth.js` → `ALLOWED_UIDS` |
+| `Request failed (405)` | purana build / rewrite | [`FIX-405.md`](./FIX-405.md) |
+| Bada PDF/photo na jaye | limit 6 MB per file | chhota file bhejo (ya Storage se link) |
 
 ---
 
-# 8️⃣ Ye config secret hai ya nahi?
+## Vercel par deploy
 
-Firebase **web config secret nahi hoti** — `apiKey` browser me by design dikhta hai, security
-**Firestore rules** se aati hai. Isliye `.env` gitignore me rakhna safai ke liye hai, "leak" ka
-darr nahi. Par han, project badalne par file edit karni padegi.
+Config code me hai, isliye **Vercel par kuch set karne ki zaroorat nahi**:
 
-Asli dhyan: abhi **test rules (`if true`)** hain — jise bhi URL mile wo data padh/likh sakta hai.
-Public repo ke saath production se pehle **Firebase Auth + per-user rules** lagana zaroori hai.
+1. GitHub par push
+2. Vercel → project → **Redeploy**
+3. Site kholo → hard refresh (`Ctrl+Shift+R`)
+
+Detail: [`DEPLOY-VERCEL.md`](./DEPLOY-VERCEL.md).
+
+---
+
+## Production se pehle — security
+
+Config public hai, isliye **rules hi asli darwaza** hain. `FIREBASE-RULES.md` me rules diye hain
+(`request.auth != null`). Aage jakar admin ke liye custom claim (`admin: true`) lagana best hai,
+taaki user apna chat na badal sake.

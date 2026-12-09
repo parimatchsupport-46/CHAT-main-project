@@ -2,7 +2,7 @@
   "name": "help-center-workspace",
   "private": true,
   "version": "1.0.0",
-  "description": "Help Center — user app (chat-page) + admin app (chat-manage-pannel) ek shared backend ke saath",
+  "description": "Help Center \u2014 user app (chat-page) + admin app (chat-manage-pannel) ek shared backend ke saath",
   "scripts": {
     "setup": "npm --prefix chat-page install && npm --prefix chat-manage-pannel install",
     "dev": "bash start-all.sh",
@@ -11,8 +11,6 @@
     "dev:admin": "npm --prefix chat-manage-pannel run dev",
     "build": "npm --prefix chat-page run build && npm --prefix chat-manage-pannel run build",
     "lint": "npm --prefix chat-page run lint && npm --prefix chat-manage-pannel run lint",
-    "reset": "curl -s -X POST http://127.0.0.1:4317/api/reset && echo",
-    "env": "node scripts/check-env.mjs",
-    "env:create": "node scripts/create-env.mjs"
+    "reset": "curl -s -X POST http://127.0.0.1:4317/api/reset && echo"
   }
 }

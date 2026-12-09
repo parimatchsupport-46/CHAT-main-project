@@ -36,8 +36,9 @@ Local backend: `cd ../dev-server && node server.mjs`
 
 ## Firebase
 
-Wahi steps jo root `README.md` me hain — `.env.example` → `.env`, apne project ki values.
-Dono apps me **same Firebase project** ki values daalni hain (warna dono alag data dekh rahe honge).
+Config **seedha code me** hai — `src/lib/config.js` (koi `.env` file nahi).
+Dono apps me **same Firebase project** ki values honi chahiye (warna dono alag data dekh rahe honge) —
+abhi dono me `chat-main-project` set hai. Admin login: [`../ADMIN-LOGIN.md`](../ADMIN-LOGIN.md).
 
 ## Structure
 
