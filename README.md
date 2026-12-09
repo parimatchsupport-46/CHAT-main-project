@@ -18,14 +18,15 @@ apni CSS aur apna `package.json` khud rakhte hain — kisi ki cheez doosre ke fo
 | --- | --- |
 | Dono apps (user + admin) | ✅ Chal rahi hain — features complete |
 | Build + lint | ✅ Clean (`npm run build`, `npm run lint` — 0 errors) |
-| **Firestore database** | ✅ **LIVE — padhna + likhna dono kaam kar rahe hain** (`chat-main-project`) |
+| **Firestore database** | ✅ **LIVE — padhna + likhna dono kaam kar rahe hain** (`chat-app-91f68`) |
 | **Firebase config** | ✅ Seedha JS me (`src/lib/config.js`) — **koi `.env` file nahi** |
 | Abhi data kahan | ☁️ **Cloud mode** — admin footer me `Firebase connected` |
 | Local fallback | 🟡 Backup ke liye maujood — Firestore fail ho to app khud shift ho jati hai |
-| **Admin login** | ✅ Bana hua — session yaad rehta hai + UID allow-list. Firebase me Email/Password **ON karna baaki** (1 min) → `ADMIN-LOGIN.md` |
+| **Admin login** | ✅ Bana hua — Email/Password provider ON, session yaad rehta hai, UID allow-list. Detail: `ADMIN-LOGIN.md` |
+| **Live URLs** | user → <https://chat-with-help-center.vercel.app> · admin → <https://chat-8740.vercel.app> |
+| **Firebase project** | ✅ **`chat-app-91f68`** (naya) — Anonymous ✅, Email/Password ✅, rules ✅, live test 0 errors |
 | **405 error fix** | ✅ `vercel.json` rewrite + config code me — deployment par bhi Firebase mode (detail: [`FIX-405.md`](./FIX-405.md)) |
-| Vercel: admin project | ✅ 6 env vars set hain (`chat-main-project-wtke`, saare environments) → **Redeploy** karna baaki |
-| Vercel: user project | 🟡 Confirm karna baaki — us deployment me bhi wahi 6 vars daalo |
+| Vercel: dono projects | 🔴 **Redeploy karna baaki** — naya config (`chat-app-91f68`) push hone ke baad. Koi env var nahi chahiye |
 
 **Aaj cloud mode me pura end-to-end test hua (asli Firestore par, mock nahi):**
 
@@ -123,14 +124,15 @@ se wapas original ho jata hai.
 > Bas. Config code me hai — **koi `.env` file banane ki zaroorat nahi**.
 > Poori detail: **[`FIREBASE-SETUP.md`](./FIREBASE-SETUP.md)**
 > Aaj ka test report: **[`FIREBASE-VERIFY.md`](./FIREBASE-VERIFY.md)** (kya-kya verify hua, HTTP codes)
-> Naya project set kar rahe ho? **[`FIREBASE-RULES.md`](./FIREBASE-RULES.md)** — console me 2 switch ON karne hain
+> Naya project set kar rahe ho? **[`SWITCH-FIREBASE-PROJECT.md`](./SWITCH-FIREBASE-PROJECT.md)** — kaunsi files badalni hain
+> + console me kya karna hai (checklist ke saath)
 
-Project `chat-main-project`. Config **seedha code me** hai — dono apps ki
+Project `chat-app-91f68`. Config **seedha code me** hai — dono apps ki
 `src/lib/config.js` (6 line, same values). Koi `.env` file nahi chahiye.
 
 | Cheez | Value |
 | --- | --- |
-| Project | `chat-main-project` |
+| Project | `chat-app-91f68` |
 | Database | Firestore (default) — live |
 | Chats | `chats/{chatId}` (profile, lastMessage, unread, counters) |
 | Messages | `chats/{chatId}/messages/{messageId}` |

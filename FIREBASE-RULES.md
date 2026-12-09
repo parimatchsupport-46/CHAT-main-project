@@ -1,32 +1,32 @@
-# 🔐 Firebase project — ab bas Firestore Rules paste karni hain
+# 🔐 Firebase project — rules + switches (naye project ke liye)
 
-Project: **`chat-main-project`** (purana `chat-project-ecb1c` nahi)
+Project: **`chat-app-91f68`**
 
-Code ready hai. Login wale dono switch **ON ho chuke hain** — ab bas **Firestore Rules**
-paste karni hain (Step 4), warna app local mode me chalti rehti hai.
+Ab yahan sab set hai. Ye doc un logon ke liye hai jo **naya project** banate hain — ya jab
+rules galti se band ho jayein.
 
 ---
 
-## 📊 Abhi ka status (seedha Firebase se test kiya)
+## 📊 Abhi ka status — sab ready hai ✅ (seedha Firebase se test kiya)
 
 | Test | Result |
 | --- | --- |
-| Anonymous sign-in | ✅ **ON ho gaya** (200, token mila) |
+| Anonymous sign-in | ✅ ON (token mil raha hai) |
 | Email/Password sign-in | ✅ ON (admin login ke liye) |
-| Firestore read — anonymous token ke saath | ❌ **403 PERMISSION_DENIED** |
-| Firestore write — anonymous token ke saath | ❌ **403 PERMISSION_DENIED** |
+| Firestore read — anonymous token ke saath | ✅ **200** |
+| Firestore write | ✅ chal raha hai (app ka data save hua) |
+| App ka live test | ✅ Firebase mode, **0 errors** |
 
-**Matlab:** login theek ho gaya, bas **Firestore Rules** abhi bhi default "locked" hain
-(`allow read, write: if false`). Ab sirf **Step 4** — rules paste karna baaki hai.
+Matlab: **console me kuch karne ki zaroorat nahi.** `npm run dev` karo, bas.
 
-> Ye 403 aana normal hai jab database "production mode" me bana ho. Rules paste karte hi
-> chal jayega.
+> Agar poori tarah naya project banaoge (ya rules galti se reset ho jaye) to neeche wale
+> steps wahi hain jo ek naye project me karne padte hain.
 
 ---
 
-# Step 1 — Anonymous login ON karo ✅ (HO GAYA)
+# Step 1 (sirf naye project me) — Anonymous login ON karo
 
-<https://console.firebase.google.com> → project **chat-main-project**
+<https://console.firebase.google.com> → project **chat-app-91f68**
 
 1. Left menu → **Security → Authentication**
 2. Pehli baar hai to **Get started** dabao
@@ -35,7 +35,7 @@ paste karni hain (Step 4), warna app local mode me chalti rehti hai.
 
 > Ye user app ke liye hai — background me chalta hai, user ko koi login screen nahi dikhti.
 
-# Step 2 — Email/Password ON karo ✅ (HO GAYA)
+# Step 2 (sirf naye project me) — Email/Password ON karo
 
 Wahi page (Authentication → **Sign-in method**) →
 
@@ -44,7 +44,7 @@ Wahi page (Authentication → **Sign-in method**) →
 
 > Ye admin panel ka login hai (`ADMIN-LOGIN.md`).
 
-# Step 3 — Admin user ka UID daalo (bataya nahi to skip karo)
+# Step 3 — Admin user ka UID daalo
 
 1. Authentication → **Users** tab
 2. Aapka admin account dhundo → **UID** column copy karo
@@ -60,7 +60,7 @@ export const ALLOWED_UIDS = [
 > **Zaroori:** naye project me user ka UID **naya** hoga, chahe email/password same rahe.
 > Purana UID (`DbinsAd4VQZJjvCOjjIUy7mPhmi2`) sirf purane project ka tha.
 
-# Step 4 — Firestore rules ⬅️ **AB YEHI BAAKI HAI**
+# Step 4 — Firestore rules ⬅️ **sabse zaroori**
 
 Firestore Database → **Rules** tab:
 

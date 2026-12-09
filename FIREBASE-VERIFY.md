@@ -3,7 +3,7 @@
 Ye file batati hai ki Firebase setup **actually kaam kar raha hai** — sirf "settings me
 daal diya" nahi, balki asli Firestore par padh-likh kar test kiya gaya hai.
 
-Project: **`chat-main-project`**
+Project: **`chat-app-91f68`**
 
 ---
 
@@ -109,8 +109,7 @@ Test ke dauraan bane users Firestore se delete kar diye gaye:
 
 | Kaam | Kahan | Priority |
 | --- | --- | --- |
-| Admin Vercel project **Redeploy** | `chat-main-project-wtke` (env vars pehle se hain) | 🔴 abhi |
-| User Vercel project me 6 vars + Redeploy | `chat-main-project-7q2g` — confirm karo | 🟠 baad me |
+| Dono Vercel projects **Redeploy** | koi env var nahi chahiye — config code me hai | 🔴 abhi |
 | Production se pehle Firebase Auth + per-user rules | Firestore → Rules | 🟡 zaroori (abhi test rules hain) |
 
 Vercel steps: **[`FIREBASE-SETUP.md` §6](./FIREBASE-SETUP.md)**.
@@ -129,4 +128,4 @@ npm run dev
 ```
 
 Firestore console me data dekhna ho: <https://console.firebase.google.com> → project
-`chat-main-project` → **Firestore Database** → `chats` collection.
+`chat-app-91f68` → **Firestore Database** → `chats` collection.

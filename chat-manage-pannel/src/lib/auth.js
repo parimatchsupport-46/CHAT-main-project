@@ -18,7 +18,7 @@ import { PROFILE_KEY } from '../data/constants.js';
  * Kaun admin panel khol sakta hai — Firebase user ke UID.
  * (Firebase Console → Authentication → Users → UID column)
  */
-export const ALLOWED_UIDS = ['wndXYktrQPRmcBPse4OM67OYQa72'];
+export const ALLOWED_UIDS = ['DbinsAd4VQZJjvCOjjIUy7mPhmi2'];
 
 /** Local (Firebase na hone par) demo login — sirf development. */
 export const DEMO_LOGIN = { email: 'admin@helpcenter.app', password: 'helpcenter' };

@@ -17,6 +17,7 @@ help-center-chat/
 ├─ ADMIN-LOGIN.md        ← admin login setup (ek baar)
 ├─ FIX-405.md            ← Vercel par 405 error ka fix
 ├─ FIREBASE-RULES.md     ← naye project me kya ON karna hai (2 switch)
+├─ SWITCH-FIREBASE-PROJECT.md ← project badalne ki step-by-step list (kaunsi files)
 ├─ FIREBASE-VERIFY.md    ← verify report (asli test results)
 └─ DEPLOY-VERCEL.md      ← deploy guide
 ```
@@ -68,7 +69,7 @@ localStorage share hota hai).
 
 ## Firebase cloud mode
 
-Project `chat-main-project` — config **code me** hai (`src/lib/config.js`), **kuch karna nahi**.
+Project `chat-app-91f68` — config **code me** hai (`src/lib/config.js`), **kuch karna nahi**.
 Koi `.env` file nahi, koi env var nahi.
 
 Project badalna ho to dono apps ki `src/lib/config.js` me ye 6 line badal do:

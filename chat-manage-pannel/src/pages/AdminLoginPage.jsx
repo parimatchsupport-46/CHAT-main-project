@@ -1,7 +1,17 @@
 import { useState } from 'react';
 import { Eye, EyeClosed, Lock, Mail, WarningTriangle } from 'iconoir-react';
-import { DATA_MODE } from '../lib/api.js';
+import { DATA_MODE, MODE_REASON } from '../lib/api.js';
 import { DEMO_LOGIN } from '../lib/auth.js';
+
+/** Demo login sirf developer ki machine par — public site par kabhi nahi. */
+const isLocalHost = () => {
+  try {
+    const h = window.location.hostname;
+    return h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0' || h.endsWith('.local');
+  } catch {
+    return false;
+  }
+};
 
 /**
  * ADMIN LOGIN — ek baar login, session yaad rehta hai.
@@ -14,7 +24,13 @@ export default function AdminLoginPage({ onLogin, notice }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const isDemo = DATA_MODE !== 'firebase';
+  // demo login = local mode + developer ki machine
+  const isDemo = DATA_MODE !== 'firebase' && isLocalHost();
+  // production par Firebase na juda ho to saaf warning
+  const modeWarning =
+    DATA_MODE !== 'firebase' && !isLocalHost()
+      ? `Firebase connect nahi hua${MODE_REASON ? ` — ${MODE_REASON}` : ''}. Firestore rules check karo.`
+      : '';
 
   const submit = async (e) => {
     e.preventDefault();
@@ -89,6 +105,13 @@ export default function AdminLoginPage({ onLogin, notice }) {
                 </button>
               </span>
             </label>
+
+            {modeWarning && !error && (
+              <p className="login-msg is-warn">
+                <WarningTriangle width={15} height={15} strokeWidth={2} />
+                <span>{modeWarning}</span>
+              </p>
+            )}
 
             {(error || notice) && (
               <p className={`login-msg${error ? ' is-error' : ' is-warn'}`}>

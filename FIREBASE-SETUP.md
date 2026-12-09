@@ -12,7 +12,7 @@
 | --- | --- |
 | Config kahan | `chat-page/src/lib/config.js` + `chat-manage-pannel/src/lib/config.js` |
 | `.env` files | ❌ hata di gayi (system hi remove) |
-| Project | **`chat-main-project`** |
+| Project | **`chat-app-91f68`** |
 | Build ke time config | ✅ hamesha bundle me (postcard — kuch bharne ki zaroorat nahi) |
 | Vercel env vars | ❌ zaroorat nahi |
 | Firestore read / write | ✅ (jab rules theek hon) |
@@ -27,12 +27,12 @@
 
 ```js
 export const firebaseConfig = {
-  apiKey: 'AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w',
-  authDomain: 'chat-main-project.firebaseapp.com',
-  projectId: 'chat-main-project',
-  storageBucket: 'chat-main-project.firebasestorage.app',
-  messagingSenderId: '3234886080',
-  appId: '1:3234886080:web:1b07d9344638c23a539825',
+  apiKey: 'AIzaSyC5dtORgk0VZyBYRU0k_QLsmxPkSEEePSw',
+  authDomain: 'chat-app-91f68.firebaseapp.com',
+  projectId: 'chat-app-91f68',
+  storageBucket: 'chat-app-91f68.firebasestorage.app',
+  messagingSenderId: '641346973987',
+  appId: '1:641346973987:web:d17b590d6f0b5b97405c96',
 };
 ```
 

@@ -1,7 +1,7 @@
 /**
  * Firebase Auth — sirf Firestore rules ke liye.
  *
- * Naye project (`chat-main-project`) me Firestore rules band hain
+ * Naye project (`chat-app-91f68`) me Firestore rules band hain
  * (`allow read, write: if request.auth != null`), isliye **anonimous session**
  * chahiye hota hai — warna har read/write 403 PERMISSION_DENIED deta hai.
  *

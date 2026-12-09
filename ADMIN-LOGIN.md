@@ -15,7 +15,7 @@ Abhi Firebase me **Email/Password login band** hai. Login karte waqt app ye erro
 
 Fix:
 
-1. <https://console.firebase.google.com> → project **`chat-main-project`**
+1. <https://console.firebase.google.com> → project **`chat-app-91f68`**
 2. Left menu → **Build → Authentication**
 3. Pehli baar hai to **Get started** dabao
 4. **Sign-in method** tab → list me **Email/Password** → click
@@ -70,15 +70,19 @@ session check (Firebase saved session)
 
 ## Local mode (Firebase off) me
 
-Agar Firebase connect na ho (anonymous/rules band) to app local mode me chalti hai aur login page
-par ek **demo login** box dikhta hai:
+**Sirf developer ki machine par** (localhost) — jab Firebase connect na ho, login page par ek
+**demo login** box dikhta hai:
 
 ```
 admin@helpcenter.app  ·  helpcenter
 ```
 
-"Use demo login" dabao → seedha bhar jata hai. Ye sirf development ke liye hai; Firebase mode me
-ye box dikhta hi nahi.
+"Use demo login" dabao → seedha bhar jata hai.
+
+> ⚠️ **Public site par ye box kabhi nahi dikhta.** Demo login sirf `localhost` / `127.0.0.1` par
+> chalta hai. Vercel par Firebase na jude to uski jagah saaf warning aati hai:
+> *"Firebase connect nahi hua — Firestore rules block kar rahe hain."* — aur wahan sirf asli
+> Firebase email/password se login hota hai.
 
 ---
 

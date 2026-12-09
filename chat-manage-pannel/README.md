@@ -38,7 +38,7 @@ Local backend: `cd ../dev-server && node server.mjs`
 
 Config **seedha code me** hai — `src/lib/config.js` (koi `.env` file nahi).
 Dono apps me **same Firebase project** ki values honi chahiye (warna dono alag data dekh rahe honge) —
-abhi dono me `chat-main-project` set hai. Admin login: [`../ADMIN-LOGIN.md`](../ADMIN-LOGIN.md).
+abhi dono me `chat-app-91f68` set hai. Admin login: [`../ADMIN-LOGIN.md`](../ADMIN-LOGIN.md).
 
 ## Structure
 
