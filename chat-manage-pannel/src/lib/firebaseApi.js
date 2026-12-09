@@ -10,7 +10,6 @@
  */
 import { getApps, initializeApp } from 'firebase/app';
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -31,6 +30,15 @@ import { dataUrlBytes } from './image.js';
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const db = getFirestore(app);
+
+/**
+ * Firestore rules `request.auth != null` maangte hain — isliye har call se pehle
+ * anonymous session ensure karte hain (ensureAuth ek hi baar chalta hai).
+ */
+const ready = async () => {
+  const { ensureAuth } = await import('./firebaseAuth.js');
+  await ensureAuth();
+};
 
 const chatsCol = () => collection(db, 'chats');
 const chatRef = (chatId) => doc(db, 'chats', chatId);
@@ -151,29 +159,15 @@ export const api = {
     const snap = await getDoc(ref);
     if (!snap.exists()) {
       const createdAt = Date.now();
-      const welcome = {
-        from: 'support',
-        text: `Hi ${clean.name.split(/\s+/)[0] || 'there'}! Welcome to Help Center 👋 Main Rahul hoon, Help Center support team se. Apni query batao — main yahin help karunga.`,
-        attachments: [],
-        replyTo: null,
-        edited: false,
-        status: 'read',
-        createdAt,
-      };
+      // Naya chat khaali banta hai — welcome/onboarding messages user app bhejti hai.
       const fresh = {
         profile: clean,
         createdAt,
         updatedAt: createdAt,
-        lastMessage: {
-          from: 'support',
-          text: welcome.text.length > 90 ? `${welcome.text.slice(0, 90)}…` : welcome.text,
-          kind: 'text',
-          at: createdAt,
-        },
+        lastMessage: null,
         unread: 0,
       };
       await setDoc(ref, fresh);
-      await addDoc(messagesCol(chatId), welcome);
       return { id: chatId, ...fresh };
     }
     await setDoc(ref, { profile: { ...(snap.data().profile || {}), ...clean } }, { merge: true });
@@ -356,6 +350,7 @@ export const api = {
 
   /** start-up check: Firestore reachable hai aur rules allow karte hain? */
   health: async () => {
+    await ready();
     const snap = await getDocs(query(chatsCol(), limit(1)));
     return { ok: true, mode: 'firebase', size: snap.size };
   },

@@ -5,13 +5,33 @@
  */
 const env = import.meta.env;
 
+/**
+ * FALLBACK CONFIG — bahut zaroori.
+ *
+ * `.env` git me nahi jaati (gitignored), isliye Vercel/GitHub build ke waqt values
+ * milti hi nahi → app local mode me chali jaati hai → `/api` calls → 405 error.
+ *
+ * Isliye values yahan bhi rakhi hain. Firebase **web config secret nahi hoti** —
+ * ye browser me by design dikhti hai; asli security Firestore rules se aati hai.
+ *
+ * `.env` me values ho to wahi jeetengi (yani project badalna ho to `.env` kaafi hai).
+ */
+const FALLBACK = {
+  apiKey: 'AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w',
+  authDomain: 'chat-main-project.firebaseapp.com',
+  projectId: 'chat-main-project',
+  storageBucket: 'chat-main-project.firebasestorage.app',
+  messagingSenderId: '3234886080',
+  appId: '1:3234886080:web:1b07d9344638c23a539825',
+};
+
 export const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY || '',
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
-  projectId: env.VITE_FIREBASE_PROJECT_ID || '',
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-  appId: env.VITE_FIREBASE_APP_ID || '',
+  apiKey: env.VITE_FIREBASE_API_KEY || FALLBACK.apiKey,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || FALLBACK.authDomain,
+  projectId: env.VITE_FIREBASE_PROJECT_ID || FALLBACK.projectId,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || FALLBACK.storageBucket,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || FALLBACK.messagingSenderId,
+  appId: env.VITE_FIREBASE_APP_ID || FALLBACK.appId,
 };
 
 export const useFirebase = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);

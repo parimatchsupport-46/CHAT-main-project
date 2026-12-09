@@ -12,28 +12,37 @@ apni CSS aur apna `package.json` khud rakhte hain — kisi ki cheez doosre ke fo
 └─ start-all.sh            ← teeno ek saath chalane wali script
 ```
 
-## 📌 Current status (2026-11-27, updated)
+## 📌 Current status (2026-11-28, updated)
 
 | Cheez | Status |
 | --- | --- |
 | Dono apps (user + admin) | ✅ Chal rahi hain — features complete |
 | Build + lint | ✅ Clean (`npm run build`, `npm run lint` — 0 errors) |
-| **Firestore database** | ✅ **LIVE — kaam kar raha hai** (`chat-project-ecb1c`) |
-| Abhi data kahan | ☁️ **Cloud mode** — admin footer me "Firebase connected" |
+| **Firestore database** | ✅ **LIVE — padhna + likhna dono kaam kar rahe hain** (`chat-main-project`) |
+| `.env` (dono apps) | ✅ Bani hui hai, 6 `VITE_FIREBASE_*` values ke saath |
+| Abhi data kahan | ☁️ **Cloud mode** — admin footer me `Firebase connected` |
 | Local fallback | 🟡 Backup ke liye maujood — Firestore fail ho to app khud shift ho jati hai |
-| Vercel deploy | 🟠 Dono apps deploy hain, par **env vars pending** → abhi local mode me. Fix: `FIREBASE-SETUP.md` §6 (env vars + **redeploy**) |
+| **Admin login** | ✅ Bana hua — session yaad rehta hai + UID allow-list. Firebase me Email/Password **ON karna baaki** (1 min) → `ADMIN-LOGIN.md` |
+| **405 error fix** | ✅ `vercel.json` rewrite + config fallback — `.env` ke bina bhi Firebase mode (detail: [`FIX-405.md`](./FIX-405.md)) |
+| Vercel: admin project | ✅ 6 env vars set hain (`chat-main-project-wtke`, saare environments) → **Redeploy** karna baaki |
+| Vercel: user project | 🟡 Confirm karna baaki — us deployment me bhi wahi 6 vars daalo |
 
-**Aaj cloud mode me pura test hua (asli Firestore par, mock nahi):**
+**Aaj cloud mode me pura end-to-end test hua (asli Firestore par, mock nahi):**
 
-- profile save → chat open ✅
-- text + **image** + **PDF** message → Firestore me save ✅ (attachments `dataUrl` ke roop me)
-- admin inbox me user dikha (naam, last message, unread badge 3) ✅
-- search filter ✅, admin reply user tak pahuncha ✅
-- reload par profile form dobara nahi aaya ✅
-- console/page errors: **0**
+| Test | Result |
+| --- | --- |
+| Firestore REST — `GET chats` | ✅ `200`, documents aa rahe hain |
+| Firestore REST — `PATCH` (write) + read back + delete | ✅ `200`, `200`, `200` |
+| Onboarding: UID popup → problem → welcome → language | ✅ sahi order, koi extra message nahi |
+| Text message bhejna | ✅ Firestore me save |
+| Admin inbox me user dikha | ✅ (naam, last message, time) |
+| Admin reply → user tak pahuncha | ✅ |
+| Admin **Block user** | ✅ `blocked: true` Firestore me save, composer ki jagah blocked banner |
+| Console / page errors | **0** |
 
-> Note: test ke dauraan jo demo user (Sneha/Karan) bane the, unhe Firestore se **delete** kar diya
-> gaya hai — database saaf hai. Jaise hi koi asli user profile save karega, wo admin inbox me aa jayega.
+> Test ke dauraan bane test users Firestore se **delete** kar diye gaye hain — database saaf hai
+> (4 purane test chats bache hain). Jaise hi koi asli user onboarding complete karega, wo admin
+> inbox me aa jayega.
 
 ---
 
@@ -50,8 +59,8 @@ aur `Ctrl + C` par teeno process + ports saaf kar deta hai — koi orphan `vite`
 
 Baaki helpers: `npm run build`, `npm run lint`, `npm run reset` (sirf local demo data reset).
 
-Screenshots har app ke andar `preview/` folder me hain:
-`chat-page/preview/` aur `chat-manage-pannel/preview/`.
+Screenshots har app ke andar `preview/` folder me hain (aaj ke fresh, Firebase mode ke):
+`chat-page/preview/{onboarding,chat}.png` · `chat-manage-pannel/preview/{inbox,chat}.png`
 
 Dono apps ek hi data source se baat karte hain:
 
@@ -113,21 +122,24 @@ se wapas original ho jata hai.
 > ```
 > `env:create` dono apps ki `.env` khud bana deta hai. Poori detail:
 > **[`FIREBASE-SETUP.md`](./FIREBASE-SETUP.md)** · check: **`npm run env`**
+> Aaj ka test report: **[`FIREBASE-VERIFY.md`](./FIREBASE-VERIFY.md)** (kya-kya verify hua, HTTP codes)
+> Naya project set kar rahe ho? **[`FIREBASE-RULES.md`](./FIREBASE-RULES.md)** — console me 2 switch ON karne hain
 
-Project `chat-project-ecb1c`, config dono apps ke `.env` me hai, aur Firestore database
+Project `chat-main-project`, config dono apps ke `.env` me hai, aur Firestore database
 **ban chuka hai** — apps seedha cloud par chal rahi hain (admin footer: *Firebase connected*).
 
 | Cheez | Value |
 | --- | --- |
-| Project | `chat-project-ecb1c` |
+| Project | `chat-main-project` |
 | Database | Firestore (default) — live |
 | Chats | `chats/{chatId}` (profile, lastMessage, unread, counters) |
 | Messages | `chats/{chatId}/messages/{messageId}` |
 | Attachments | **6 MB per file** — chhote inline, bade `chunks` docs me (Firestore 1 MB doc limit ke liye) |
 | Realtime | Firestore `onSnapshot` — dono taraf ~1 sec me update |
 
-**Verified aaj:** profile save → text/image/PDF message → admin inbox (unread badge) → search →
-admin reply → user ko mila → reload par profile form nahi. Errors: 0.
+**Verified aaj (2026-11-28):** Firestore read + write dono `200` · onboarding (UID → problem →
+welcome → language) sahi order me · text message save · admin inbox me user · admin reply user tak ·
+admin **block** (`blocked: true`) Firestore me save. Console/page errors: **0**.
 
 ### Config badalna ho to
 
@@ -195,14 +207,15 @@ Is workspace ka **asli code sirf ~1.7 MB** hai. Bhaari cheezein ye hain:
 | `chat-page/node_modules` | ~225 MB | 11,831 | ❌ kabhi nahi |
 | `chat-manage-pannel/node_modules` | ~225 MB | 11,831 | ❌ kabhi nahi |
 | `dist/` (build output) | ~1.2 MB | — | ❌ (`npm run build` se banta hai) |
-| `preview/*.png` (screenshots) | ~840 KB | 8 | 🟡 optional |
+| `preview/*.png` (screenshots) | ~470 KB | 4 | 🟡 optional |
 | **Baaki poora source** | **~1.7 MB** | **~100** | ✅ haan |
 
 Agar download/push 450 MB+ ho raha hai to **node_modules zip me aa gaya hai** — wahi time kha raha hai.
 
 ### Fast tarika (seconds me push)
 
-1. Workspace se **`eden-chat-source.zip`** download karo — **868 KB, 100 files** (node_modules/dist ke bina).
+1. Workspace se **`help-center-chat.zip`** download karo — **~1.1 MB, 113 files** (node_modules/dist ke bina,
+   dono `.env` files shamil).
 2. Unzip → `git init` → `git add .` → commit → push.
 3. Naye machine par bas: `npm run setup` (node_modules wapas aa jayenge, `package-lock.json` pinned hai).
 
@@ -237,6 +250,9 @@ git push
 - Info sheet me: **Start a new chat** (nayi UID + naya chat)
 
 **chat-manage-pannel (admin)**
+- **Login zaroori** — Firebase email + password. Ek baar login, phir session yaad rehta hai
+  (refresh/tab band karne par dobara nahi maangta). Sirf allow-listed UID andar aa sakta hai.
+  Poori detail: **[`ADMIN-LOGIN.md`](./ADMIN-LOGIN.md)**
 - Home: **saare users ki list** — naam, last message, time, unread badge, search
 - **Tap → us user ke saath chat** khul jati hai
 - Reply, apni message edit/delete, image/PDF bhejna, user ki details copy

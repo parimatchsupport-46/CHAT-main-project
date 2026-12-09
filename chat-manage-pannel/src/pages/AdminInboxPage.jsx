@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Cloud, MoreHoriz, Page, Prohibition, Refresh, Search, ServerConnection, Trash, Xmark } from 'iconoir-react';
+import { Cloud, LogOut, MoreHoriz, Page, Prohibition, Refresh, Search, ServerConnection, Trash, Xmark } from 'iconoir-react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ActionSheet from '../components/ActionSheet.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -11,7 +11,7 @@ import { SUPPORT } from '../data/constants.js';
 import { navigate } from '../hooks/useHashRoute.js';
 
 /** ADMIN HOME — saare users (profile details ke saath), tap par chat khulti hai. */
-export default function AdminInboxPage() {
+export default function AdminInboxPage({ admin, onLogout }) {
   const notify = useToast();
   const { chats, status } = useChatList();
   const [query, setQuery] = useState('');
@@ -100,7 +100,9 @@ export default function AdminInboxPage() {
           </span>
           <span className="header-text">
             <span className="header-name">Help Center Admin</span>
-            <span className="header-status">{SUPPORT.name} · Support</span>
+            <span className="header-status">
+              {admin?.email || `${SUPPORT.name} · Support`}
+            </span>
           </span>
           <div className="header-actions">
             <button
@@ -269,9 +271,19 @@ export default function AdminInboxPage() {
         <ActionSheet
           open={menuOpen}
           title="Help Center Admin"
-          subtitle={`${SUPPORT.name} · ${SUPPORT.role}`}
+          subtitle={admin?.email || `${SUPPORT.name} · ${SUPPORT.role}`}
           onClose={() => setMenuOpen(false)}
           actions={[
+            {
+              key: 'logout',
+              label: 'Log out',
+              tone: 'danger',
+              icon: <LogOut width={20} height={20} strokeWidth={1.9} color="#FF3B30" />,
+              onClick: () => {
+                setMenuOpen(false);
+                onLogout?.();
+              },
+            },
             {
               key: 'refresh',
               label: 'Refresh list',

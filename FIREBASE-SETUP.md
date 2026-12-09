@@ -4,6 +4,23 @@
 > `chat-page/.env` aur `chat-manage-pannel/.env`.
 > GitHub par rakhi file se app ko koi farak nahi padta (wo sirf document hai).
 
+## ✅ Status (2026-11-28) — setup poora ho chuka hai
+
+| Cheez | Result |
+| --- | --- |
+| `chat-page/.env` | ✅ bani hui, 6 keys bhari hui |
+| `chat-manage-pannel/.env` | ✅ bani hui, same 6 keys |
+| `npm run env` | ✅ `⇒ mode : FIREBASE` |
+| Admin footer | ✅ **`Firebase connected`** |
+| Firestore read (`GET chats`) | ✅ HTTP `200` |
+| Firestore write (`PATCH` + read back + delete) | ✅ HTTP `200` / `200` / `200` |
+| Onboarding (UID → problem → welcome → language) Firestore par | ✅ sahi order, 0 errors |
+| Text message + admin reply + **block user** Firestore par | ✅ `blocked: true` save |
+| Firebase Storage bucket | ⚪ Zarurat nahi — app attachments **Firestore me chunks** ke roop me bhejti hai |
+
+> Iska matlab: **local machine par kuch karna nahi hai** — bas `npm run dev`.
+> Sirf Vercel par redeploy karna baaki hai (section 6).
+
 ---
 
 # ⚡ Sabse chhota rasta (yehi karo — 2 command)
@@ -17,7 +34,7 @@ npm run dev          # sab start
 ```
 
 Bas. `env:create` automatic dono folders me `.env` bana deta hai aapke live project
-(`chat-project-ecb1c`) ki values ke saath — koi copy-paste, koi dotfile drama nahi.
+(`chat-main-project`) ki values ke saath — koi copy-paste, koi dotfile drama nahi.
 
 Check karna ho ki sab theek hai:
 
@@ -64,7 +81,7 @@ computer par chahiye.
 
 # 1️⃣ Agar zip use kar rahe ho (sabse aasan)
 
-`eden-chat-source.zip` ke andar **dono `.env` files pehle se bhari hui hain**. Unzip karo aur
+`help-center-chat.zip` ke andar **dono `.env` files pehle se bhari hui hain**. Unzip karo aur
 seedha `npm run setup` → `npm run dev`. **Kuch banane ki zarurat nahi.**
 
 (Windows Explorer me dot wali files dikhne ke liye: View → Hidden items ✅ — warna samajh aayega
@@ -94,12 +111,12 @@ cp chat-manage-pannel/.env.example chat-manage-pannel/.env
 Phir dono `.env` files ko Notepad/VS Code me kholo aur ye 6 lines daalo (values same rahengi):
 
 ```env
-VITE_FIREBASE_API_KEY=AIzaSyB8Ze5lLZ-8STrRI9rXWWGD3d80pW8mpxs
-VITE_FIREBASE_AUTH_DOMAIN=chat-project-ecb1c.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=chat-project-ecb1c
-VITE_FIREBASE_STORAGE_BUCKET=chat-project-ecb1c.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=806023624025
-VITE_FIREBASE_APP_ID=1:806023624025:web:f64911a1712ddd5ef8c848
+VITE_FIREBASE_API_KEY=AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w
+VITE_FIREBASE_AUTH_DOMAIN=chat-main-project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=chat-main-project
+VITE_FIREBASE_STORAGE_BUCKET=chat-main-project.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=3234886080
+VITE_FIREBASE_APP_ID=1:3234886080:web:1b07d9344638c23a539825
 ```
 
 ### Windows par `.env` file banane ka tarika (dot wali file)
@@ -145,7 +162,7 @@ wo project ki nahi hai, delete kar do.
 Naya project banana ho ya values khud verify karni ho:
 
 1. <https://console.firebase.google.com> → login
-2. Project chuno (`chat-project-ecb1c`) — ya **Add project** se naya
+2. Project chuno (`chat-main-project`) — ya **Add project** se naya
 3. ⚙️ **Project settings** → tab **General**
 4. Neeche **Your apps** → Web app (`</>`)
    - pehle se nahi hai to **`</>`** dabao → naam do → **Register app**
@@ -181,7 +198,7 @@ service cloud.firestore {
 }
 ```
 
-> Aapke `chat-project-ecb1c` me Firestore **bana hua hai aur chal raha hai** ✅
+> Aapke `chat-main-project` me Firestore **bana hua hai aur chal raha hai** ✅
 > Ye steps sirf tab chahiye jab **naya project** banao.
 
 ---
@@ -208,14 +225,13 @@ http://localhost:5174/?firebase=retry
 
 # 6️⃣ Vercel deployment — env vars yahan daalni hain ⚠️
 
-**Aapke dono Vercel deployments abhi LOCAL mode me hain** — kyunki `.env` git me nahi jaati,
-isliye build ke waqt Vercel ko values mili hi nahi. Iska matlab `/api` calls → 404
-("Backend se connect nahi ho paya").
+`.env` git me nahi jaati, isliye Vercel ko values **khud** deni padti hain (Environment Variables me).
+Warna build ke waqt config khaali rehta hai aur app local mode me chali jati hai.
 
-| Deployment | Kaunsi app | Abhi kya dikh raha hai |
-| --- | --- | --- |
-| `chat-main-project-wtke.vercel.app` | **admin** (`Help Center · Chat Manage`) | `Backend se connect nahi ho paya` |
-| `chat-main-project-7q2g.vercel.app` | **user** (`Help Center · Chat`) | `Local dev mode · Firebase config add karte hi…` |
+| Deployment | Kaunsi app | Env vars | Kya karna hai |
+| --- | --- | --- | --- |
+| `chat-main-project-wtke.vercel.app` | **admin** (`Help Center · Chat Manage`) | ✅ **6 vars pehle se set hain** (production + preview + development) | Sirf **Redeploy** (neeche step 4) |
+| `chat-main-project-7q2g.vercel.app` | **user** (`Help Center · Chat`) | 🟡 Confirm karo | Vars daalo → **Redeploy** |
 
 ### Fix — dono Vercel projects me 6 variables (5 minute)
 
@@ -227,12 +243,12 @@ isliye build ke waqt Vercel ko values mili hi nahi. Iska matlab `/api` calls →
 
 | Key | Value |
 | --- | --- |
-| `VITE_FIREBASE_API_KEY` | `AIzaSyB8Ze5lLZ-8STrRI9rXWWGD3d80pW8mpxs` |
-| `VITE_FIREBASE_AUTH_DOMAIN` | `chat-project-ecb1c.firebaseapp.com` |
-| `VITE_FIREBASE_PROJECT_ID` | `chat-project-ecb1c` |
-| `VITE_FIREBASE_STORAGE_BUCKET` | `chat-project-ecb1c.firebasestorage.app` |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | `806023624025` |
-| `VITE_FIREBASE_APP_ID` | `1:806023624025:web:f64911a1712ddd5ef8c848` |
+| `VITE_FIREBASE_API_KEY` | `AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w` |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `chat-main-project.firebaseapp.com` |
+| `VITE_FIREBASE_PROJECT_ID` | `chat-main-project` |
+| `VITE_FIREBASE_STORAGE_BUCKET` | `chat-main-project.firebasestorage.app` |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | `3234886080` |
+| `VITE_FIREBASE_APP_ID` | `1:3234886080:web:1b07d9344638c23a539825` |
 
 Environment select karte waqt **Production + Preview + Development** teeno tick kar do
 (ya "All Environments").
@@ -278,7 +294,8 @@ Environment select karte waqt **Production + Preview + Development** teeno tick 
 | --- | --- | --- |
 | Footer `Local mode` hi | `.env` nahi mili / naam `VITE_` ke bina / restart nahi kiya | `npm run env` chalao → jo missing ho wo bharo → restart |
 | GitHub par file add ki, app nahi juda | `.env` laptop par chahiye, GitHub par nahi | `npm run env:create` |
-| **Vercel par `Backend se connect nahi ho paya` / `/api 404`** | Vercel ko env vars nahi mile → local mode | Section 6: env vars daalo → **Redeploy** |
+| **`Request failed (405)`** | `.env` build me nahi tha → app local mode me → `/api` par POST, aur rewrite ne use static file par bheja | Fix ho chuka (`config.js` fallback + `vercel.json`) → **Redeploy** + hard refresh. Detail: [`FIX-405.md`](./FIX-405.md) |
+| **`Backend se connect nahi ho paya`** | dev-server nahi chal raha (sirf local) | `npm run dev` (ya `npm run dev-server`) |
 | `403 PERMISSION_DENIED` | Firestore database nahi bana / rules | console → Create database + rules |
 | File dikh hi nahi rahi | dot wali file hidden hai | `dir -Force` / View → Hidden items |
 | Bada PDF/photo na jaye | limit 6 MB per file hai | usse bada file Firebase Storage se bhejna padega |

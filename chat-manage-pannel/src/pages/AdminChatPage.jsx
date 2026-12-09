@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Copy, Mail, Page, Prohibition, Trash, User } from 'iconoir-react';
+import { Copy, LogOut, Mail, Page, Prohibition, Trash, User } from 'iconoir-react';
 import ChatScreen from '../components/ChatScreen.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -9,7 +9,7 @@ import { contactLine, firstNameOf, formatIndianMobile, initialsOf, isRealMobile,
 import { navigate } from '../hooks/useHashRoute.js';
 
 /** ADMIN — ek user ke saath chat. User ki messages par sirf copy/reply. */
-export default function AdminChatPage({ chatId }) {
+export default function AdminChatPage({ chatId, admin, onLogout }) {
   const notify = useToast();
   const { chat, messages, send, edit, remove, markRead } = useChatSession(chatId);
 
@@ -141,6 +141,13 @@ export default function AdminChatPage({ chatId }) {
             tone: 'danger',
             icon: <Trash width={20} height={20} strokeWidth={1.9} color="#FF3B30" />,
             onClick: () => setConfirm('delete'),
+          },
+          {
+            key: 'logout',
+            label: `Log out${admin?.email ? ` (${admin.email})` : ''}`,
+            tone: 'danger',
+            icon: <LogOut width={20} height={20} strokeWidth={1.9} color="#FF3B30" />,
+            onClick: () => onLogout?.(),
           },
           ...(DATA_MODE === 'local'
             ? [

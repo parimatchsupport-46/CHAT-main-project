@@ -17,6 +17,13 @@ const request = async (path, options = {}) => {
     } catch {
       /* ignore */
     }
+    // 405 = hosting ne request static file par bhej di (Vercel rewrite / backend missing).
+    // `/api` sirf local dev-server par chalta hai — production me Firebase mode hona chahiye.
+    if (res.status === 405) {
+      throw new Error(
+        'API is hosting par available nahi hai (405). Production me Firebase config zaroori hai — .env ya Vercel env vars check karo.',
+      );
+    }
     throw new Error(detail || `Request failed (${res.status})`);
   }
   return res.status === 204 ? null : res.json();

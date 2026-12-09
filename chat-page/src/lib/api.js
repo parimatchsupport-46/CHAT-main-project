@@ -15,6 +15,13 @@ import {
 
 const friendlyReason = (err) => {
   const msg = String(err?.message || '');
+  const code = String(err?.code || '');
+  if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+    return 'Firebase me Anonymous login ON nahi hai (Authentication → Sign-in method)';
+  }
+  if (code === 'auth/configuration-not-found') {
+    return 'Firebase Authentication set up nahi hai (Authentication → Get started)';
+  }
   if (/has not been used|SERVICE_DISABLED|not enabled|disabled/i.test(msg)) {
     return 'Firestore database enable nahi hai';
   }

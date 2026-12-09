@@ -39,12 +39,12 @@ build command aur SPA rewrite khud set ho jate hain.
 Project → **Settings** → **Environment Variables** → 6 keys add karo → Environment: **All**
 
 ```
-VITE_FIREBASE_API_KEY=AIzaSyB8Ze5lLZ-8STrRI9rXWWGD3d80pW8mpxs
-VITE_FIREBASE_AUTH_DOMAIN=chat-project-ecb1c.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=chat-project-ecb1c
-VITE_FIREBASE_STORAGE_BUCKET=chat-project-ecb1c.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=806023624025
-VITE_FIREBASE_APP_ID=1:806023624025:web:f64911a1712ddd5ef8c848
+VITE_FIREBASE_API_KEY=AIzaSyD64NeiCFCZ0Gro_f20NOYZ59RWNTsCO9w
+VITE_FIREBASE_AUTH_DOMAIN=chat-main-project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=chat-main-project
+VITE_FIREBASE_STORAGE_BUCKET=chat-main-project.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=3234886080
+VITE_FIREBASE_APP_ID=1:3234886080:web:1b07d9344638c23a539825
 ```
 
 Ya `Bulk Edit` / `.env` paste option use karo — 6 line ek saath.

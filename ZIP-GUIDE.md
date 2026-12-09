@@ -15,6 +15,10 @@ help-center-chat/
 ├─ start-all.sh          ← teeno ek saath chalane wali script
 ├─ README.md             ← poori detail
 ├─ FIREBASE-SETUP.md     ← cloud mode setup
+├─ ADMIN-LOGIN.md        ← admin login setup (ek baar)
+├─ FIX-405.md            ← Vercel par 405 error ka fix
+├─ FIREBASE-RULES.md     ← naye project me kya ON karna hai (2 switch)
+├─ FIREBASE-VERIFY.md    ← verify report (asli test results)
 └─ DEPLOY-VERCEL.md      ← deploy guide
 ```
 
@@ -46,7 +50,10 @@ localStorage share hota hai).
 - **Brand name:** Help Center
 - **Support agent:** Rahul Sharma · Help Center · Support
 - **Support avatar:** `public/support-agent.png` (chat header, favicon — sab jagah)
-- **Mode:** `.env` na hone par app khud **local mode** me chalti hai (dev-server, port 4317)
+- **Mode:** zip me **dono `.env` files pehle se bhari hui hain** → app seedha **Firebase cloud mode**
+  me chalti hai. `.env` hata do to app khud local mode (dev-server, port 4317) me shift ho jati hai
+- **Admin panel me login hai** — Firebase email+password, ek baar login ke baad session yaad
+  rehta hai; UID allow-list se sirf aapka account andar aata hai (`ADMIN-LOGIN.md`)
 - **User app me koi login/form nahi** — khulte hi ye flow chalta hai:
   1. **Popup:** auto User ID (jaise `1D54TD`) + problem chuno
   2. Chat me `User ID` + `Problem` jata hai, phir welcome message aata hai
@@ -59,10 +66,13 @@ localStorage share hota hai).
 - **Delete user** — inbox row ke 🗑 button se ya chat ke info sheet se (confirm ke saath)
 - Demo data: admin inbox me pehle se 2 users (Aarav Mehta, Priya Nair)
 
-## Firebase cloud mode (optional)
+## Firebase cloud mode
+
+Project `chat-main-project` — zip me config pehle se hai, **kuch karna nahi**:
 
 ```bash
-npm run env:create   # dono apps ki .env khud bana deta hai
+npm run env             # ⇒ mode : FIREBASE  (verify)
+npm run env:create      # (sirf tab) .env dobara banana ho to
 ```
 
 Ya manually dono apps ke folder me `.env` banao (values same rakhna):
@@ -76,7 +86,7 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=...
 VITE_FIREBASE_APP_ID=...
 ```
 
-Detail: `FIREBASE-SETUP.md`
+Detail: `FIREBASE-SETUP.md` · asli test results: `FIREBASE-VERIFY.md`
 
 ## Baaki commands
 
