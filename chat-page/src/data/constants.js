@@ -1,7 +1,7 @@
 /** App / brand ka naam — dono apps me same. */
 export const BRAND = {
   name: 'Help Center',
-  fullName: 'Parimatch Help Center',
+  fullName: 'Help Center',
   agentTitle: 'Help Center Support',
 };
 

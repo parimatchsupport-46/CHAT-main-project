@@ -245,7 +245,7 @@ Teen toggle Settings page me hain: **New user notification**, **Message notifica
 - **Step 1 — popup:** auto **User ID** (jaise `6AZS5U`) + problem chuno (Deposit / Withdrawal /
   Account / Bonus / Other)
 - Problem chunte hi message jata hai: `User ID: …` + `Problem: …`, phir welcome:
-  *"Welcome to Parimatch Help Center / How can I help you today?"*
+  *"Welcome to Help Center / How can I help you today?"*
 - **Step 2 — popup:** language chuno (English 🇬🇧 / हिन्दी 🇮🇳) → wo bhi message ban kar jati hai
 - Uske baad: *"Thanks for choosing your preferred language…"*
 - UID + language `localStorage` me — reload par popup dobara nahi
