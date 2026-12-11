@@ -193,6 +193,12 @@ export const api = {
     );
   },
 
+  /** Ek baar ke liye poori chat list (Telegram notifications ke liye). */
+  async getChats() {
+    const snap = await getDocs(query(chatsCol(), orderBy('updatedAt', 'desc')));
+    return snap.docs.map(withId);
+  },
+
   /** Ek baar ke liye saare messages (Telegram notifications ke liye). */
   async getMessages(chatId) {
     const snap = await getDocs(query(messagesCol(chatId), orderBy('createdAt', 'asc')));

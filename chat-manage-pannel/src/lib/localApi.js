@@ -63,6 +63,8 @@ export const api = {
   subscribeChat: (chatId, onData, onError) =>
     poll(() => request(`/chats/${chatId}`), onData, onError),
 
+  getChats: () => request('/chats'),
+
   getMessages: (chatId) => request(`/chats/${chatId}/messages`),
 
   subscribeMessages: (chatId, onData, onError) =>

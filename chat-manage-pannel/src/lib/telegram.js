@@ -98,14 +98,29 @@ export const isConfigured = (s) => Boolean(s?.botToken && s?.chatId);
 
 const api2 = (token) => `https://api.telegram.org/bot${token}`;
 
-const call = async (token, method, body, isForm = false) => {
-  const res = await fetch(`${api2(token)}/${method}`, {
-    method: 'POST',
-    ...(isForm ? { body } : {
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    }),
-  });
+/**
+ * Telegram API call — 20s timeout ke saath.
+ * Timeout zaroori hai: warna network atak jaye to sender hamesha ke liye
+ * wahin ruk jata hai aur aage ki notifications band ho jaati hain.
+ */
+const call = async (token, method, body, isForm = false, timeoutMs = 20000) => {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let res;
+  try {
+    res = await fetch(`${api2(token)}/${method}`, {
+      method: 'POST',
+      signal: ctrl.signal,
+      ...(isForm ? { body } : {
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    });
+  } catch (err) {
+    clearTimeout(timer);
+    throw new Error(err?.name === 'AbortError' ? 'Telegram timeout' : err?.message || 'network error');
+  }
+  clearTimeout(timer);
   let data = null;
   try {
     data = await res.json();
@@ -164,7 +179,16 @@ export const sendTestMessage = async (settings) => {
 
 /** Bot ka @username — UI me "connected as" dikhane ke liye. */
 export const getBotInfo = async (token) => {
-  const res = await fetch(`${api2(token)}/getMe`);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  let res;
+  try {
+    res = await fetch(`${api2(token)}/getMe`, { signal: ctrl.signal });
+  } catch {
+    clearTimeout(timer);
+    throw new Error('Telegram se connect nahi ho paya (timeout)');
+  }
+  clearTimeout(timer);
   const data = await res.json().catch(() => null);
   if (!res.ok || data?.ok === false) throw new Error(data?.description || 'Invalid bot token');
   return data.result;
@@ -175,6 +199,11 @@ export const getBotInfo = async (token) => {
 const userLine = (chat) => {
   const p = chat?.profile || {};
   return `👤 <b>${esc(p.name || 'Unknown user')}</b> <code>${esc(p.mobile || chat?.id || '')}</code>`;
+};
+
+const problemLine = (chat) => {
+  const pr = chat?.profile?.problem;
+  return pr ? `❓ Problem: ${esc(pr)}` : '';
 };
 
 /** Naya user aaya (onboarding shuru kiya). */
@@ -203,16 +232,23 @@ export const notifyMessage = async (settings, chat, message) => {
   if (!isConfigured(settings) || !settings.notifyMessages) return;
 
   const p = chat?.profile || {};
-  const who = message?.from === 'support' ? '🛠 <b>Support</b>' : '💬 <b>User message</b>';
+  const isSupport = message?.from === 'support';
   const text = message?.text ? esc(message.text) : '<i>(no text)</i>';
 
   const head = [
-    who,
+    isSupport ? '🛠 <b>Support reply</b>' : '📩 <b>Message received</b>',
     '',
     userLine(chat),
+    `🆔 User ID: <code>${esc(p.mobile || chat?.id || '—')}</code>`,
+    chat?.id && chat.id !== p.mobile ? `🔑 Chat: <code>${esc(chat.id)}</code>` : '',
+    problemLine(chat),
+    `🕒 ${esc(timeText(message?.at || message?.createdAt))}`,
     '',
+    '———————————',
     text,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   await call(settings.botToken, 'sendMessage', {
     chat_id: settings.chatId,
@@ -230,6 +266,7 @@ export const notifyMessage = async (settings, chat, message) => {
     }
   }
 };
+
 
 /** Image → sendPhoto, baaki sab (PDF/file) → sendDocument. */
 const sendAttachment = async (settings, chat, att, message) => {
